@@ -122,18 +122,19 @@ if (renderer) {
   const logoImg = new Image();
   logoImg.onload = () => drawTails(logoImg);
   logoImg.src = 'img/logo.png';
-  // Easter egg: each time tails comes around, there is a 1 in 30 chance it is
-  // PlayStasean instead of the logo. Add ?playstasean to the address to force it.
+  // Easter egg: every 15th time tails comes around, it is PlayStasean instead
+  // of the logo. Add ?playstasean to the address to force it every turn.
   const forceEgg = /[?&]playstasean\b/.test(location.search);
   const seanTex = new THREE.TextureLoader().load('img/playstasean.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
   const backMat = new THREE.MeshBasicMaterial({ map: forceEgg ? seanTex : tailsTex });
-  let headsUp = true;
+  let headsUp = true, turns = 0;
   const rollTails = () => {
-    // Called every frame: re-roll while tails is hidden, so the swap is never seen.
+    // Called every frame: swap while tails is hidden, so the change is never seen.
     const dx = camera.position.x - coin.position.x, dz = camera.position.z - coin.position.z;
     const facing = Math.sin(coin.rotation.y) * dx + Math.cos(coin.rotation.y) * dz > 0;
     if (facing && !headsUp) {
-      const sean = forceEgg || Math.random() < 1 / 30;
+      turns++;
+      const sean = forceEgg || turns % 15 === 0;
       backMat.map = sean ? seanTex : tailsTex;
     }
     headsUp = facing;
