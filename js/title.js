@@ -7,7 +7,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
 } catch (e) {
-  document.body.classList.add('lit', 'no-gl');
+  document.body.classList.add('no-gl');
 }
 
 if (renderer) {
@@ -117,8 +117,11 @@ if (renderer) {
   }
   size(); addEventListener('resize', size);
 
-  const BOOT = reduce ? 0 : 2.1;
-  let lit = false;
+  // The boot screen holds on the coin until the player presses start.
+  let litAt = null;
+  const begin = () => { if (litAt === null) { litAt = performance.now(); world.visible = burst.visible = true; } };
+  addEventListener('nd-start', begin);
+  if (window.ndStarted) begin();
   const bounce = (t) => { // drop with a bounce, 0..1
     const n = 7.5625, d = 2.75;
     if (t < 1 / d) return n * t * t;
@@ -132,24 +135,21 @@ if (renderer) {
 
   function frame(now) {
     const t = (now - start) / 1000;
-    if (!lit && t >= BOOT) {
-      lit = true; world.visible = burst.visible = true;
-      document.body.classList.add('lit');
-    }
+    const lit = litAt !== null;
     if (visible) {
       if (!lit) {
-        // Boot: the coin drops in on black and spins down.
-        const k = Math.min(1, t / 1.2);
-        coin.position.set(0, 2.6 + (1 - bounce(k)) * 7, 0);
-        coin.rotation.y = t * (14 - 9 * k);
+        // Boot: the coin drops in on black, spins down and waits.
+        const k = reduce ? 1 : Math.min(1, t / 1.2);
+        coin.position.set(0, 3.0 + (1 - bounce(k)) * 7 + Math.sin(t * 1.6) * 0.1 * k, 0);
+        coin.rotation.y = reduce ? 0 : (t < 1.2 ? t * (14 - 4.6 * t) : 10.2 + (t - 1.2) * 1.9);
         camera.position.set(0, 2.6, 9.5); camera.lookAt(0, 2.6, 0);
       } else {
-        const u = t - BOOT, a = reduce ? 0.6 : 0.6 + u * 0.22;
+        const u = (now - litAt) / 1000, a = reduce ? 0.6 : 0.6 + u * 0.22;
         const pull = Math.min(1, u / 1.6), e = 1 - Math.pow(1 - pull, 3);
         const r = 9.5 + 6.5 * e;
         camera.position.set(Math.sin(a) * r, 2.6 + 3.2 * e, Math.cos(a) * r);
         camera.lookAt(0, 2.2 + (camera.aspect > 1 ? 1.5 : 0.6) * e, 0);
-        coin.position.set(0, 4.1 + Math.sin(u * 1.6) * 0.18, 0);
+        coin.position.set(0, 3.0 + 1.1 * e + Math.sin(u * 1.6) * 0.18, 0);
         coin.rotation.y = reduce ? a : u * 1.9;
         burst.rotation.z = u * 0.05;
         if (!reduce) {
@@ -162,7 +162,7 @@ if (renderer) {
       }
       renderer.render(scene, camera);
     }
-    if (!(reduce && lit && t > BOOT + 0.5)) requestAnimationFrame(frame);
+    if (!(reduce && lit && now - litAt > 500)) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
