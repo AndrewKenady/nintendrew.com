@@ -354,7 +354,14 @@
     logo: function () { tone('triangle', 440, 660, 0, 0.12, 0.12); tone('triangle', 660, 520, 0.12, 0.16, 0.1); },
     locked: function () { tone('square', 120, 110, 0, 0.08, 0.07); tone('square', 120, 110, 0.12, 0.1, 0.07); },
     click: function () { tone('triangle', 700, 900, 0, 0.05, 0.12); },
-    off: function () { tone('triangle', 600, 300, 0, 0.12, 0.1); }
+    off: function () { tone('triangle', 600, 300, 0, 0.12, 0.1); },
+    buy: function () { tone('square', 660, 660, 0, 0.05, 0.07); tone('square', 990, 990, 0.05, 0.09, 0.07); },
+    upgrade: function () { [523, 784, 1047, 1568].forEach(function (f, i) { tone('triangle', f, f, i * 0.05, 0.1, 0.11); }); },
+    deny: function () { tone('square', 140, 110, 0, 0.09, 0.08); },
+    stamp: function () { tone('sine', 190, 60, 0, 0.12, 0.3); hiss(0, 0.07, 1800, 0.25); tone('triangle', 1319, 1319, 0.1, 0.18, 0.1); },
+    star: function () { [784, 988, 1175, 1568, 1976].forEach(function (f, i) { tone('triangle', f, f, i * 0.045, 0.14, 0.11); }); },
+    sean: function () { [330, 262, 208, 165].forEach(function (f, i) { tone('square', f, f, i * 0.09, 0.12, 0.09); }); tone('triangle', 1319, 1976, 0.4, 0.2, 0.1); },
+    season: function () { [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { tone('square', f, f, i * 0.08, 0.16, 0.06); tone('triangle', f / 2, f / 2, i * 0.08, 0.16, 0.1); }); }
   };
   window.ndSfx = function (name) {
     if (!wanted || !sounds[name] || !audio()) return;
@@ -424,7 +431,7 @@
   // A soft pop on anything you can press, and a rattle on the locked tile.
   document.addEventListener('pointerdown', function (e) {
     var el = e.target.closest && e.target.closest('a, button');
-    if (!el || el === snd || el.id === 'start') return;
+    if (!el || el === snd || el.id === 'start' || el.closest('.ck')) return;
     window.ndSfx(el.classList.contains('locked') ? 'locked' : 'click');
   });
   document.addEventListener('visibilitychange', function () {
@@ -434,6 +441,7 @@
 })();
 </script>
 <script type="module" src="js/title.js"></script>
+<script src="js/clicker.js" defer></script>
 <script nomodule>document.body.classList.add('no-gl');</script>
 </body>
 </html>
