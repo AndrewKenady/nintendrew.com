@@ -368,7 +368,7 @@ if (renderer) {
         if (!reduce) {
           for (let i = 0; i < petalN; i++) {
             pp[i * 3 + 1] -= 0.012; pp[i * 3] += Math.sin(u + i) * 0.004;
-            if (pp[i * 3 + 1] < 0) pp[i * 3 + 1] = 10;
+            if (pp[i * 3 + 1] < 0) { pp[i * 3 + 1] = 10; pp[i * 3] = (Math.random() - 0.5) * 18; pp[i * 3 + 2] = (Math.random() - 0.5) * 18; } // come back anywhere, not where they last fell
           }
           petalGeo.attributes.position.needsUpdate = true;
         }
