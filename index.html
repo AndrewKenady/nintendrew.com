@@ -42,9 +42,11 @@
   .lit .flash { animation: flash .5s ease-out; }
   .hud { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; justify-content: space-between; font: 400 20px/1 var(--hud); opacity: 0; transition: opacity .4s .9s; }
   .lit .hud { opacity: 1; }
-  .hud span { display: flex; align-items: center; gap: 8px; text-shadow: 2px 2px 0 #000; cursor: default; }
-  .hud span { transition: transform .15s cubic-bezier(.3,1.8,.5,1); }
-  .hud span:hover { transform: scale(1.18) rotate(-4deg); }
+  .hud .stat { display: flex; flex-direction: column; gap: 7px; text-shadow: 2px 2px 0 #000; cursor: default; transition: transform .15s cubic-bezier(.3,1.8,.5,1); }
+  .hud .stat + .stat { align-items: flex-end; }
+  .hud .stat:hover { transform: scale(1.18) rotate(-4deg); }
+  .hud .num { display: flex; align-items: center; gap: 8px; }
+  .hud small { font: 600 13px/1 var(--body); letter-spacing: .04em; }
   .hud img { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #fff; }
   .hud svg { width: 30px; height: 30px; filter: drop-shadow(2px 2px 0 #000); }
   .brand { position: absolute; left: 0; right: 0; top: 5%; text-align: center; }
@@ -146,9 +148,10 @@
 
   @media (max-width: 800px) {
     .file, .game { grid-template-columns: 1fr; gap: 30px; }
-    .brand { top: 62px; }
+    .brand { top: 78px; }
     .hud { font-size: 16px; }
     .hud img { width: 28px; height: 28px; }
+    .hud small { font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -158,7 +161,7 @@
     .menu a::before { animation: none !important; }
     .card { transition: none; }
     .card.locked:hover, .lit .title h1 img.wig, .game a.art::before { animation: none; }
-    .hud span, .kana span { transition: none; }
+    .hud .stat, .kana span { transition: none; }
     .warp a, .slot b, .game a.art img { transition: none; }
   }
 </style>
@@ -169,8 +172,8 @@
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="flash"></div>
   <div class="hud" aria-hidden="true">
-    <span><img src="img/avatar.jpg" alt="">×348K</span>
-    <span><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#ffc93c" stroke="#101014" stroke-width="2.5"/><path d="M12 9.2v11.6l9.4-5.8z" fill="#101014"/></svg>×52M</span>
+    <div class="stat"><span class="num"><img src="img/avatar.jpg" alt="">×<span data-stat="subs-short">348K</span></span><small>Subscribers</small></div>
+    <div class="stat"><span class="num"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#ffc93c" stroke="#101014" stroke-width="2.5"/><path d="M12 9.2v11.6l9.4-5.8z" fill="#101014"/></svg>×<span data-stat="views-short">52M</span></span><small>Total views</small></div>
   </div>
   <div class="brand">
     <h1><img src="img/wordmark.png" alt="Nintendrew" width="1500" height="320"></h1>
@@ -186,7 +189,7 @@
 <section class="rays" id="menu">
   <div class="wrap">
     <h2 class="outlined">Main menu</h2>
-    <p class="lede">Retro games, strange hardware and the stories behind them. 348,000 subscribers and 52 million views on YouTube.</p>
+    <p class="lede">Retro games, strange hardware and the stories behind them. <span data-stat="subs">348,000</span> subscribers and <span data-stat="views">52 million</span> views on YouTube.</p>
     <ul class="menu">
       <li><a href="https://www.youtube.com/@nintendrew">YouTube</a></li>
       <li><a href="https://x.com/Nintendrew_">X</a></li>
@@ -275,9 +278,9 @@
       </ul>
     </div>
     <div class="slot">
-      <div><span>Subscribers</span><b>348,000</b></div>
-      <div><span>Views</span><b>52 million</b></div>
-      <div><span>Videos</span><b>186</b></div>
+      <div><span>Subscribers</span><b data-stat="subs">348,000</b></div>
+      <div><span>Views</span><b data-stat="views">52 million</b></div>
+      <div><span>Videos</span><b data-stat="videos">186</b></div>
       <div><span>Games collected</span><b>2,200+</b></div>
       <div><span>Next season</span><b>2027</b></div>
     </div>
@@ -379,6 +382,27 @@
     else { wanted = true; window.ndSfx('click'); if (window.ndStarted) music(); }
     label();
   });
+  // Channel numbers come from stats.json, which a scheduled job refreshes from YouTube.
+  // The numbers written into the page are the fallback if that file cannot be read.
+  if (window.fetch) fetch('stats.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d) return;
+    var out = {};
+    if (d.subscribers >= 1000) {
+      out['subs'] = Number(d.subscribers).toLocaleString('en-US');
+      out['subs-short'] = d.subscribers >= 1e6 ? (Math.floor(d.subscribers / 1e4) / 100) + 'M' : Math.floor(d.subscribers / 1000) + 'K';
+    }
+    if (d.views >= 1e6) {
+      var m = Math.floor(d.views / 1e6);
+      out['views'] = m >= 1000 ? (Math.floor(m / 10) / 100) + ' billion' : m + ' million';
+      out['views-short'] = m >= 1000 ? (Math.floor(m / 10) / 100) + 'B' : m + 'M';
+    }
+    if (d.videos > 0) out['videos'] = Number(d.videos).toLocaleString('en-US');
+    document.querySelectorAll('[data-stat]').forEach(function (el) {
+      var v = out[el.getAttribute('data-stat')];
+      if (v) el.textContent = v;
+    });
+  }).catch(function () {});
+
   // Click the katakana to hear it read aloud by the device's Japanese voice.
   var kana = document.getElementById('kana');
   function sayKana() {
