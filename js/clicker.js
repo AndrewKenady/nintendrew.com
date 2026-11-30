@@ -434,10 +434,20 @@
     el.open.classList.toggle('dot', any && el.panel.hidden);
   }
   function drawBuffs() {
-    var now = Date.now();
-    el.buffs.innerHTML = buffs.map(function (b) {
-      return '<div class="ck-buff"><b>' + b.name + '</b> ' + b.what + ' <span>' + Math.ceil((b.end - now) / 1000) + 's</span><i style="transform:scaleX(' + Math.max(0, (b.end - now) / b.len) + ')"></i></div>';
-    }).join('');
+    // Update the chips in place: rebuilding them would restart their pop-in every tick.
+    var now = Date.now(), live = {};
+    buffs.forEach(function (b) {
+      live[b.k] = 1;
+      var n = el.buffs.querySelector('[data-k="' + b.k + '"]');
+      if (!n) {
+        n = h('div', 'ck-buff', '<b>' + b.name + '</b> ' + b.what + ' <span></span><i></i>');
+        n.dataset.k = b.k; el.buffs.appendChild(n);
+      }
+      var secs = Math.ceil((b.end - now) / 1000) + 's', t = n.querySelector('span');
+      if (t.textContent !== secs) t.textContent = secs;
+      n.lastChild.style.transform = 'scaleX(' + Math.max(0, (b.end - now) / b.len) + ')';
+    });
+    Array.prototype.slice.call(el.buffs.children).forEach(function (n) { if (!live[n.dataset.k]) n.remove(); });
   }
 
   function bump() { el.count.classList.remove('bump'); void el.count.offsetWidth; el.count.classList.add('bump'); }
