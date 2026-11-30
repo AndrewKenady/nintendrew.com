@@ -44,7 +44,7 @@
   .lit .hud { opacity: 1; }
   .hud span { display: flex; align-items: center; gap: 8px; text-shadow: 2px 2px 0 #000; }
   .hud img { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #fff; }
-  .hud i { font-style: normal; color: var(--star); font-size: 26px; }
+  .hud svg { width: 30px; height: 30px; filter: drop-shadow(2px 2px 0 #000); }
   .brand { position: absolute; left: 0; right: 0; top: 5%; text-align: center; }
   .title h1 { margin: 0; line-height: 0; }
   .title h1 img { width: min(88vw, 800px); height: auto; opacity: 0; transform: translateY(-140px) rotate(-6deg) scale(.5); }
@@ -140,7 +140,7 @@
   <div class="flash"></div>
   <div class="hud" aria-hidden="true">
     <span><img src="img/avatar.jpg" alt="">×348K</span>
-    <span><i>★</i>×52M</span>
+    <span><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#ffc93c" stroke="#101014" stroke-width="2.5"/><path d="M12 9.2v11.6l9.4-5.8z" fill="#101014"/></svg>×52M</span>
   </div>
   <div class="brand">
     <h1><img src="img/wordmark.png" alt="Nintendrew" width="1500" height="320"></h1>
