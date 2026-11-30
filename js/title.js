@@ -166,6 +166,7 @@ if (renderer) {
   };
   const poke = (k) => {
     const t = toys[k];
+    if (window.ndSfx) window.ndSfx(k);
     if (k === 'coin') { coinBoost += 22; t.v += 3.2; }
     else if (k === 'torii') { t.v += 7; }
     else if (k === 'tree') {
@@ -182,13 +183,38 @@ if (renderer) {
     else if (k === 'mt') { t.v += 5; capV += 7; }
     else if (k === 'land') { t.v -= 5; }
   };
+  // Drag sideways to spin the island; a press without a drag pokes whatever is under it.
+  let spinAz = 0, spinVel = 0, down = null;
   if (!reduce) {
-    canvas.addEventListener('pointermove', (ev) => {
-      hovered = pick(ev);
-      canvas.style.cursor = hovered ? 'pointer' : '';
+    canvas.addEventListener('pointerdown', (ev) => {
+      down = { x: ev.clientX, last: ev.clientX, t: performance.now(), moved: false };
+      spinVel = 0;
+      try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
     });
-    canvas.addEventListener('pointerleave', () => { hovered = null; canvas.style.cursor = ''; });
-    canvas.addEventListener('pointerdown', (ev) => { const k = pick(ev); if (k) poke(k); });
+    canvas.addEventListener('pointermove', (ev) => {
+      if (down) {
+        const dx = ev.clientX - down.last, now = performance.now();
+        if (Math.abs(ev.clientX - down.x) > 6) down.moved = true;
+        if (down.moved && world.visible) {
+          const turn = -dx * 0.007;
+          spinAz += turn; spinVel = turn / Math.max(0.008, (now - down.t) / 1000);
+          canvas.style.cursor = 'grabbing';
+        }
+        down.last = ev.clientX; down.t = now;
+        return;
+      }
+      hovered = pick(ev);
+      canvas.style.cursor = hovered ? 'pointer' : (world.visible ? 'grab' : '');
+    });
+    const lift = (ev) => {
+      if (!down) return;
+      if (!down.moved) { const k = pick(ev); if (k) poke(k); }
+      else if (performance.now() - down.t > 120) spinVel = 0;
+      down = null; canvas.style.cursor = world.visible ? 'grab' : '';
+    };
+    canvas.addEventListener('pointerup', lift);
+    canvas.addEventListener('pointercancel', () => { down = null; });
+    canvas.addEventListener('pointerleave', () => { if (!down) { hovered = null; canvas.style.cursor = ''; } });
   }
   const spring = (t, dt, k, c) => { t.v += (-k * t.s - c * t.v) * dt; t.s += t.v * dt; };
   const play = (dt, rate) => {
@@ -267,7 +293,8 @@ if (renderer) {
         play(dt, reduce ? 0 : (t < 1.2 ? 14 - 10 * t : 1.9));
         camera.position.set(0, 2.6, 9.5); camera.lookAt(0, 2.6, 0);
       } else {
-        const u = (now - litAt) / 1000, a = reduce ? 0.6 : 0.6 + u * 0.22;
+        if (!down) { spinAz += spinVel * dt; spinVel *= Math.exp(-2.4 * dt); }
+        const u = (now - litAt) / 1000, a = (reduce ? 0.6 : 0.6 + u * 0.22) + spinAz;
         const pull = Math.min(1, u / 1.6), e = 1 - Math.pow(1 - pull, 3);
         const r = 9.5 + 6.5 * e;
         camera.position.set(Math.sin(a) * r, 2.6 + 3.2 * e, Math.cos(a) * r);

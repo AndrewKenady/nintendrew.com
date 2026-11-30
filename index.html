@@ -35,7 +35,7 @@
 
   /* title screen */
   .title { position: relative; height: 100vh; height: 100svh; min-height: 480px; background: #000; overflow: hidden; }
-  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
   .no-gl .title { background: repeating-conic-gradient(from 0deg at 50% 55%, var(--red) 0 7.5deg, var(--red-deep) 7.5deg 15deg); }
   .no-gl #stage { display: none; }
   .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
@@ -43,7 +43,8 @@
   .hud { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; justify-content: space-between; font: 400 20px/1 var(--hud); opacity: 0; transition: opacity .4s .9s; }
   .lit .hud { opacity: 1; }
   .hud span { display: flex; align-items: center; gap: 8px; text-shadow: 2px 2px 0 #000; cursor: default; }
-  .hud span:hover { animation: hop .45s ease-out; }
+  .hud span { transition: transform .15s cubic-bezier(.3,1.8,.5,1); }
+  .hud span:hover { transform: scale(1.18) rotate(-4deg); }
   .hud img { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #fff; }
   .hud svg { width: 30px; height: 30px; filter: drop-shadow(2px 2px 0 #000); }
   .brand { position: absolute; left: 0; right: 0; top: 5%; text-align: center; }
@@ -67,6 +68,8 @@
   .snd { position: fixed; right: 16px; bottom: 16px; z-index: 5; display: none; background: var(--black); color: var(--white); font: 600 15px/1 var(--body); padding: 11px 15px; border: 3px solid var(--white); border-radius: 999px; cursor: pointer; }
   .lit .snd { display: block; }
   .snd:hover { background: var(--white); color: var(--black); }
+  .snd:active { transform: scale(.93); }
+  .start:active { transform: translateX(-50%) scale(.93); }
   @keyframes pop { to { opacity: 1; transform: none; } }
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
@@ -78,6 +81,7 @@
   .rays { background: repeating-conic-gradient(from 0deg at 50% 0%, var(--red) 0 6deg, var(--red-deep) 6deg 12deg); }
   .btn { display: inline-block; background: var(--star); color: var(--black); font: 700 19px/1 var(--body); text-decoration: none; padding: 15px 24px; border: 4px solid var(--black); border-radius: 999px; box-shadow: 0 5px 0 var(--black); }
   .btn:hover { transform: translateY(2px); box-shadow: 0 3px 0 var(--black); }
+  .btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--black); }
 
   /* menu */
   .menu { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 54px; padding: 0; list-style: none; }
@@ -85,11 +89,13 @@
   .menu a::before { content: ""; position: absolute; left: 17px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left: 12px solid var(--red); opacity: .25; }
   .menu a:hover::before, .menu a:focus-visible::before { opacity: 1; animation: nudge .5s ease-in-out infinite alternate; }
   @keyframes nudge { to { transform: translateX(4px); } }
+  .menu a:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--black); }
 
   /* course select */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 26px; }
   .card { display: flex; flex-direction: column; background: var(--white); color: var(--black); text-decoration: none; border: 4px solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0 var(--black); overflow: hidden; transition: transform .12s; }
   .card:hover, .card:focus-visible { transform: translate(-2px, -4px) rotate(-1deg); }
+  .card:active { transform: translate(5px, 5px) rotate(0deg); box-shadow: 1px 1px 0 var(--black); }
   .card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 4px solid var(--black); background: var(--black); }
   .card .t { font-weight: 600; line-height: 1.2; padding: 12px 14px 4px; }
   .card .v { font: 500 16px/1.2 var(--body); padding: 2px 14px 14px; margin-top: auto; opacity: .8; }
@@ -114,19 +120,24 @@
   .warp a { display: block; border: 3px solid var(--white); border-radius: 999px; padding: 9px 18px; text-decoration: none; font-weight: 600; }
   .warp a { transition: transform .12s; }
   .warp a:hover { background: var(--white); color: var(--black); transform: rotate(-3deg) scale(1.06); }
+  .warp a:active { transform: scale(.94); }
 
   /* game */
   .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
-  .game a img { transition: transform .15s; }
-  .game a:hover img { transform: rotate(1.5deg) scale(1.02); }
+  .game a.art { position: relative; display: block; }
+  .game a.art::before { content: ""; position: absolute; inset: -22% -12%; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 221, 120, .95) 0 7deg, rgba(255, 221, 120, 0) 7deg 14deg); -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); opacity: 0; transition: opacity .3s; animation: shine 9s linear infinite; pointer-events: none; }
+  .game a.art:hover::before, .game a.art:focus-visible::before { opacity: 1; }
+  @keyframes shine { to { transform: rotate(360deg); } }
+  .game a.art img { position: relative; transition: transform .15s; }
+  .game a.art:hover img { transform: rotate(1.5deg) scale(1.03); }
+  .game a.art:active img { transform: scale(.98); }
   .game img { display: block; width: 100%; height: auto; border: 4px solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0 var(--black); }
   .game p { margin: 0 0 24px; max-width: 26em; font-size: 20px; }
 
   footer { background: var(--black); padding: 40px 0 48px; font-size: 16px; }
   footer .links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; margin-bottom: 18px; }
   footer .links a { text-decoration: none; }
-  footer .links a { display: inline-block; }
-  footer .links a:hover { color: var(--star); animation: hop .45s ease-out; }
+  footer .links a:hover { color: var(--star); }
   footer p { margin: 4px 0; opacity: .7; }
 
   @media (max-width: 800px) {
@@ -142,8 +153,9 @@
     .lit .flash { animation: none; }
     .menu a::before { animation: none !important; }
     .card { transition: none; }
-    .hud span:hover, .card.locked:hover, footer .links a:hover, .lit .title h1 img.wig { animation: none; }
-    .warp a, .slot b, .game a img { transition: none; }
+    .card.locked:hover, .lit .title h1 img.wig, .game a.art::before { animation: none; }
+    .hud span { transition: none; }
+    .warp a, .slot b, .game a.art img { transition: none; }
   }
 </style>
 </head>
@@ -275,7 +287,7 @@
       <p>C.A.R.L. came out in 2022 on Steam, Nintendo Switch, PlayStation and Xbox.</p>
       <a class="btn" href="https://www.youtube.com/watch?v=-yPnnGFBboY">Watch the launch trailer</a>
     </div>
-    <a href="https://www.youtube.com/watch?v=-yPnnGFBboY"><img src="img/carl.jpg" alt="C.A.R.L. launch trailer" loading="lazy" width="640" height="360"></a>
+    <a class="art" href="https://www.youtube.com/watch?v=-yPnnGFBboY"><img src="img/carl.jpg" alt="C.A.R.L. launch trailer" loading="lazy" width="640" height="360"></a>
   </div>
 </section>
 
@@ -296,36 +308,82 @@
 </footer>
 
 <audio id="bgm" src="audio/level-up.m4a" loop preload="none"></audio>
-<button class="snd" id="snd" type="button" aria-pressed="true">Music: on</button>
+<button class="snd" id="snd" type="button" aria-pressed="true">Sound: on</button>
 
 <script>
 (function () {
   var bgm = document.getElementById('bgm'), snd = document.getElementById('snd');
-  var wanted = true;
-  bgm.volume = 0.55;
-  function label() { snd.textContent = wanted ? 'Music: on' : 'Music: off'; snd.setAttribute('aria-pressed', String(wanted)); }
+  var wanted = true, ctx = null;
+  bgm.volume = 0.5;
+
+  // Sound effects are synthesized here, so there are no audio files to load.
+  function audio() {
+    if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(type, f0, f1, at, dur, vol) {
+    var c = ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(at, dur, freq, vol) {
+    var c = ctx, n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8; g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(c.currentTime + at);
+  }
+  var sounds = {
+    start: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone('square', f, f, i * 0.07, 0.11, 0.06); }); },
+    coin: function () { tone('triangle', 988, 988, 0, 0.07, 0.14); tone('triangle', 1319, 1319, 0.06, 0.07, 0.14); tone('triangle', 1976, 1976, 0.12, 0.22, 0.12); },
+    tree: function () { hiss(0, 0.32, 3200, 0.5); hiss(0.08, 0.3, 5200, 0.3); },
+    mt: function () { tone('sine', 170, 520, 0, 0.16, 0.2); tone('sine', 520, 240, 0.16, 0.22, 0.16); },
+    torii: function () { tone('square', 150, 120, 0, 0.07, 0.1); tone('square', 118, 95, 0.11, 0.1, 0.1); },
+    land: function () { tone('sine', 110, 46, 0, 0.26, 0.3); },
+    logo: function () { tone('triangle', 440, 660, 0, 0.12, 0.12); tone('triangle', 660, 520, 0.12, 0.16, 0.1); },
+    locked: function () { tone('square', 120, 110, 0, 0.08, 0.07); tone('square', 120, 110, 0.12, 0.1, 0.07); },
+    click: function () { tone('triangle', 700, 900, 0, 0.05, 0.12); },
+    off: function () { tone('triangle', 600, 300, 0, 0.12, 0.1); }
+  };
+  window.ndSfx = function (name) {
+    if (!wanted || !sounds[name] || !audio()) return;
+    try { sounds[name](); } catch (e) {}
+  };
+
+  function label() { snd.textContent = wanted ? 'Sound: on' : 'Sound: off'; snd.setAttribute('aria-pressed', String(wanted)); }
+  function music() { var p = bgm.play(); if (p && p.catch) p.catch(function () {}); }
   function start() {
     if (window.ndStarted) return;
     window.ndStarted = true;
     document.body.classList.add('lit');
     dispatchEvent(new Event('nd-start'));
-    var p = bgm.play();
-    if (p && p.catch) p.catch(function () { wanted = false; label(); });
+    window.ndSfx('start');
+    music();
   }
   document.getElementById('start').addEventListener('click', start);
   var logo = document.querySelector('.title h1 img');
-  logo.addEventListener('click', function () { logo.classList.remove('wig'); void logo.offsetWidth; logo.classList.add('wig'); });
+  logo.addEventListener('click', function () { logo.classList.remove('wig'); void logo.offsetWidth; logo.classList.add('wig'); window.ndSfx('logo'); });
   addEventListener('keydown', function (e) {
     if (!window.ndStarted && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); start(); }
   });
   snd.addEventListener('click', function () {
-    wanted = !wanted;
-    if (wanted) { var p = bgm.play(); if (p && p.catch) p.catch(function () { wanted = false; label(); }); } else { bgm.pause(); }
+    if (wanted) { window.ndSfx('off'); wanted = false; bgm.pause(); }
+    else { wanted = true; window.ndSfx('click'); if (window.ndStarted) music(); }
     label();
+  });
+  // A soft pop on anything you can press, and a rattle on the locked tile.
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest && e.target.closest('a, button');
+    if (!el || el === snd || el.id === 'start') return;
+    window.ndSfx(el.classList.contains('locked') ? 'locked' : 'click');
   });
   document.addEventListener('visibilitychange', function () {
     if (!window.ndStarted || !wanted) return;
-    if (document.hidden) bgm.pause(); else bgm.play().catch(function () {});
+    if (document.hidden) bgm.pause(); else music();
   });
 })();
 </script>
