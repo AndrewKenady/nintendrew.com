@@ -103,25 +103,28 @@ if (renderer) {
   // Easter egg: about one visit in thirty, tails is PlayStasean instead.
   // Add ?playstasean to the address to force it.
   const egg = Math.random() < 1 / 30 || /[?&]playstasean\b/.test(location.search);
-  // Tails: a sunburst with the channel's "N!" on it, drawn here so it needs no image.
+  // Tails: the Nintendrew logo on a sunburst.
   const tails = document.createElement('canvas'); tails.width = tails.height = 512;
   const tailsTex = new THREE.CanvasTexture(tails); tailsTex.colorSpace = THREE.SRGBColorSpace;
-  const drawTails = () => {
+  const drawTails = (logo) => {
     const x = tails.getContext('2d');
     for (let i = 0; i < 16; i++) {
       x.beginPath(); x.moveTo(256, 256);
       x.arc(256, 256, 380, (i / 16) * Math.PI * 2, ((i + 1) / 16) * Math.PI * 2);
       x.fillStyle = i % 2 ? '#d4121f' : '#a90c18'; x.fill();
     }
-    x.save(); x.translate(256, 268); x.rotate(-0.1);
-    x.font = '400 300px "Titan One", "Arial Black", sans-serif';
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-    x.lineWidth = 44; x.strokeStyle = '#101014'; x.strokeText('N!', 0, 14); x.strokeText('N!', 0, 0);
-    x.fillStyle = '#ffffff'; x.fillText('N!', 0, 0);
-    x.restore(); tailsTex.needsUpdate = true;
+    if (logo) {
+      const w = 476, h = w * logo.height / logo.width;
+      x.save(); x.translate(256, 256); x.rotate(-0.12);
+      x.drawImage(logo, -w / 2, -h / 2, w, h);
+      x.restore();
+    }
+    tailsTex.needsUpdate = true;
   };
-  drawTails();
-  if (document.fonts && document.fonts.load) document.fonts.load('300px "Titan One"').then(drawTails, () => {});
+  drawTails(null);
+  const logoImg = new Image();
+  logoImg.onload = () => drawTails(logoImg);
+  logoImg.src = 'img/logo.png';
   let backMat = new THREE.MeshBasicMaterial({ map: tailsTex });
   if (egg) {
     const sean = new THREE.TextureLoader().load('img/playstasean.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
