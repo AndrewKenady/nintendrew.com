@@ -399,7 +399,7 @@
       out['subs-short'] = d.subscribers >= 1e6 ? (Math.floor(d.subscribers / 1e4) / 100) + 'M' : Math.floor(d.subscribers / 1000) + 'K';
     }
     if (d.views >= 1e6) {
-      var m = Math.floor(d.views / 1e6);
+      var m = Math.round(d.views / 1e6);
       out['views'] = m >= 1000 ? (Math.floor(m / 10) / 100) + ' billion' : m + ' million';
       out['views-short'] = m >= 1000 ? (Math.floor(m / 10) / 100) + 'B' : m + 'M';
     }
