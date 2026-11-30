@@ -145,6 +145,77 @@ if (renderer) {
   coin.add(front, back);
   scene.add(coin);
 
+  // Things you can poke. Each one has a little spring that settles back to rest.
+  const toys = {
+    coin: { obj: coin, s: 0, v: 0, hover: 0 },
+    torii: { obj: torii, s: 0, v: 0, hover: 0 },
+    tree: { obj: tree, s: 0, v: 0, hover: 0 },
+    mt: { obj: mt, s: 0, v: 0, hover: 0 },
+    land: { obj: top, s: 0, v: 0, hover: 0 },
+  };
+  for (const k in toys) toys[k].obj.traverse((o) => { o.userData.toy = k; });
+  let coinAngle = 0, coinBoost = 0, coinLift = 0, hovered = null, capV = 0, capS = 0;
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  const pick = (ev) => {
+    const r = canvas.getBoundingClientRect();
+    ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const list = world.visible ? [coin, torii, tree, mt, top] : [coin];
+    const hit = ray.intersectObjects(list, true)[0];
+    return hit ? hit.object.userData.toy : null;
+  };
+  const poke = (k) => {
+    const t = toys[k];
+    if (k === 'coin') { coinBoost += 22; t.v += 3.2; }
+    else if (k === 'torii') { t.v += 7; }
+    else if (k === 'tree') {
+      t.v += 6;
+      // Shake loose a burst of petals.
+      for (let i = 0; i < 26; i++) {
+        const j = Math.floor(Math.random() * petalN) * 3;
+        pp[j] = tree.position.x + (Math.random() - 0.5) * 2.2;
+        pp[j + 1] = 1.2 + Math.random() * 1.8;
+        pp[j + 2] = tree.position.z + (Math.random() - 0.5) * 2.2;
+      }
+      petalGeo.attributes.position.needsUpdate = true;
+    }
+    else if (k === 'mt') { t.v += 5; capV += 7; }
+    else if (k === 'land') { t.v -= 5; }
+  };
+  if (!reduce) {
+    canvas.addEventListener('pointermove', (ev) => {
+      hovered = pick(ev);
+      canvas.style.cursor = hovered ? 'pointer' : '';
+    });
+    canvas.addEventListener('pointerleave', () => { hovered = null; canvas.style.cursor = ''; });
+    canvas.addEventListener('pointerdown', (ev) => { const k = pick(ev); if (k) poke(k); });
+  }
+  const spring = (t, dt, k, c) => { t.v += (-k * t.s - c * t.v) * dt; t.s += t.v * dt; };
+  const play = (dt, rate) => {
+    // Coin: spin (faster after a click), lift on hover, hop on click.
+    coinBoost *= Math.exp(-1.6 * dt);
+    coinAngle += (rate + coinBoost) * dt;
+    coin.rotation.y = coinAngle;
+    coinLift += ((hovered === 'coin' ? 0.38 : 0) - coinLift) * Math.min(1, dt * 9);
+    spring(toys.coin, dt, 60, 7);
+    coin.position.y += coinLift + toys.coin.s;
+    const cs = 1 + coinLift * 0.25; coin.scale.set(cs, cs, cs);
+    // Gate: rocks side to side. Tree and mountain: squash and stretch.
+    spring(toys.torii, dt, 70, 5); torii.rotation.z = toys.torii.s * 0.12;
+    for (const k of ['tree', 'mt']) {
+      const t = toys[k]; spring(t, dt, 90, 6);
+      t.hover += ((hovered === k ? 0.07 : 0) - t.hover) * Math.min(1, dt * 9);
+      const y = 1 + t.s * 0.09 + t.hover;
+      t.obj.scale.set(1 - t.s * 0.045 + t.hover * 0.5, y, 1 - t.s * 0.045 + t.hover * 0.5);
+    }
+    toys.torii.hover += ((hovered === 'torii' ? 0.07 : 0) - toys.torii.hover) * Math.min(1, dt * 9);
+    torii.scale.setScalar(1 + toys.torii.hover);
+    // Snow cap pops up off the mountain.
+    capV += (-80 * capS - 6 * capV) * dt; capS += capV * dt; snow.position.y = 2.95 + Math.max(0, capS) * 0.5;
+    // The whole island dips when you press on the ground.
+    spring(toys.land, dt, 50, 5); world.position.y = toys.land.s * 0.12;
+  };
+
   world.visible = false; burst.visible = false;
 
   const LOW = 300; // internal height in pixels; the browser scales it up
@@ -180,18 +251,20 @@ if (renderer) {
     return n * (t -= 2.625 / d) * t + 0.984375;
   };
   const start = performance.now();
+  let last = start;
   let visible = true;
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(canvas);
 
   function frame(now) {
     const t = (now - start) / 1000;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const lit = litAt !== null;
     if (visible) {
       if (!lit) {
         // Boot: the coin drops in on black, spins down and waits.
         const k = reduce ? 1 : Math.min(1, t / 1.2);
         coin.position.set(0, 3.0 + (1 - bounce(k)) * 7 + Math.sin(t * 1.6) * 0.1 * k, 0);
-        coin.rotation.y = reduce ? 0 : (t < 1.2 ? t * (14 - 4.6 * t) : 10.2 + (t - 1.2) * 1.9);
+        play(dt, reduce ? 0 : (t < 1.2 ? 14 - 10 * t : 1.9));
         camera.position.set(0, 2.6, 9.5); camera.lookAt(0, 2.6, 0);
       } else {
         const u = (now - litAt) / 1000, a = reduce ? 0.6 : 0.6 + u * 0.22;
@@ -200,7 +273,7 @@ if (renderer) {
         camera.position.set(Math.sin(a) * r, 2.6 + 3.2 * e, Math.cos(a) * r);
         camera.lookAt(0, 2.2 + (lookLit - 2.2) * e, 0);
         coin.position.set(0, 3.0 + 1.1 * e + Math.sin(u * 1.6) * 0.18, 0);
-        coin.rotation.y = reduce ? a : u * 1.9;
+        play(dt, reduce ? 0 : 1.9);
         burst.rotation.z = u * 0.05;
         if (!reduce) {
           for (let i = 0; i < petalN; i++) {
