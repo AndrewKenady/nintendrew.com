@@ -1,0 +1,37 @@
+name: Refresh channel stats
+
+# Once a day, read the channel's public numbers from the YouTube Data API
+# and save them to stats.json, which the homepage reads.
+# Needs a repository secret named YT_API_KEY.
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch stats
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: |
+          if [ -z "$YT_API_KEY" ]; then echo "YT_API_KEY is not set, nothing to do."; exit 0; fi
+          curl -fsS "https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle=%40nintendrew&key=$YT_API_KEY" -o raw.json
+          jq -e '.items[0].statistics | {subscribers: (.subscriberCount|tonumber), views: (.viewCount|tonumber), videos: (.videoCount|tonumber)} | select(.subscribers > 0 and .views > 0)' raw.json > new.json
+          jq -e --slurpfile old stats.json '. as $n | ($old[0] | del(.updated)) != $n' new.json > /dev/null || { echo "No change."; rm -f raw.json new.json; exit 0; }
+          jq --arg d "$(date -u +%F)" '. + {updated: $d}' new.json > stats.json
+          rm -f raw.json new.json
+      - name: Commit
+        run: |
+          if git diff --quiet -- stats.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          git commit -m "Refresh channel stats"
+          git push
