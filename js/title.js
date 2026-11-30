@@ -100,10 +100,29 @@ if (renderer) {
   coin.add(new THREE.Mesh(disc, flat(0xffffff)));
   const front = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), faceMat);
   front.position.z = 0.172;
-  // Easter egg: about one visit in thirty, the back of the coin is PlayStasean.
+  // Easter egg: about one visit in thirty, tails is PlayStasean instead.
   // Add ?playstasean to the address to force it.
   const egg = Math.random() < 1 / 30 || /[?&]playstasean\b/.test(location.search);
-  let backMat = faceMat;
+  // Tails: a sunburst with the channel's "N!" on it, drawn here so it needs no image.
+  const tails = document.createElement('canvas'); tails.width = tails.height = 512;
+  const tailsTex = new THREE.CanvasTexture(tails); tailsTex.colorSpace = THREE.SRGBColorSpace;
+  const drawTails = () => {
+    const x = tails.getContext('2d');
+    for (let i = 0; i < 16; i++) {
+      x.beginPath(); x.moveTo(256, 256);
+      x.arc(256, 256, 380, (i / 16) * Math.PI * 2, ((i + 1) / 16) * Math.PI * 2);
+      x.fillStyle = i % 2 ? '#d4121f' : '#a90c18'; x.fill();
+    }
+    x.save(); x.translate(256, 268); x.rotate(-0.1);
+    x.font = '400 300px "Titan One", "Arial Black", sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    x.lineWidth = 44; x.strokeStyle = '#101014'; x.strokeText('N!', 0, 14); x.strokeText('N!', 0, 0);
+    x.fillStyle = '#ffffff'; x.fillText('N!', 0, 0);
+    x.restore(); tailsTex.needsUpdate = true;
+  };
+  drawTails();
+  if (document.fonts && document.fonts.load) document.fonts.load('300px "Titan One"').then(drawTails, () => {});
+  let backMat = new THREE.MeshBasicMaterial({ map: tailsTex });
   if (egg) {
     const sean = new THREE.TextureLoader().load('img/playstasean.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
     backMat = new THREE.MeshBasicMaterial({ map: sean });
