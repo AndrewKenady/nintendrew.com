@@ -100,7 +100,15 @@ if (renderer) {
   coin.add(new THREE.Mesh(disc, flat(0xffffff)));
   const front = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), faceMat);
   front.position.z = 0.172;
-  const back = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), faceMat);
+  // Easter egg: about one visit in thirty, the back of the coin is PlayStasean.
+  // Add ?playstasean to the address to force it.
+  const egg = Math.random() < 1 / 30 || /[?&]playstasean\b/.test(location.search);
+  let backMat = faceMat;
+  if (egg) {
+    const sean = new THREE.TextureLoader().load('img/playstasean.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+    backMat = new THREE.MeshBasicMaterial({ map: sean });
+  }
+  const back = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), backMat);
   back.position.z = -0.172; back.rotation.y = Math.PI;
   coin.add(front, back);
   scene.add(coin);
