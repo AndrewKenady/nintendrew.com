@@ -100,9 +100,6 @@ if (renderer) {
   coin.add(new THREE.Mesh(disc, flat(0xffffff)));
   const front = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), faceMat);
   front.position.z = 0.172;
-  // Easter egg: about one visit in thirty, tails is PlayStasean instead.
-  // Add ?playstasean to the address to force it.
-  const egg = Math.random() < 1 / 30 || /[?&]playstasean\b/.test(location.search);
   // Tails: the Nintendrew logo on a sunburst.
   const tails = document.createElement('canvas'); tails.width = tails.height = 512;
   const tailsTex = new THREE.CanvasTexture(tails); tailsTex.colorSpace = THREE.SRGBColorSpace;
@@ -125,11 +122,22 @@ if (renderer) {
   const logoImg = new Image();
   logoImg.onload = () => drawTails(logoImg);
   logoImg.src = 'img/logo.png';
-  let backMat = new THREE.MeshBasicMaterial({ map: tailsTex });
-  if (egg) {
-    const sean = new THREE.TextureLoader().load('img/playstasean.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
-    backMat = new THREE.MeshBasicMaterial({ map: sean });
-  }
+  // Easter egg: each time tails comes around, there is a 1 in 30 chance it is
+  // PlayStasean instead of the logo. Add ?playstasean to the address to force it.
+  const forceEgg = /[?&]playstasean\b/.test(location.search);
+  const seanTex = new THREE.TextureLoader().load('img/playstasean.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+  const backMat = new THREE.MeshBasicMaterial({ map: forceEgg ? seanTex : tailsTex });
+  let headsUp = true;
+  const rollTails = () => {
+    // Called every frame: re-roll while tails is hidden, so the swap is never seen.
+    const dx = camera.position.x - coin.position.x, dz = camera.position.z - coin.position.z;
+    const facing = Math.sin(coin.rotation.y) * dx + Math.cos(coin.rotation.y) * dz > 0;
+    if (facing && !headsUp) {
+      const sean = forceEgg || Math.random() < 1 / 30;
+      backMat.map = sean ? seanTex : tailsTex;
+    }
+    headsUp = facing;
+  };
   const back = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), backMat);
   back.position.z = -0.172; back.rotation.y = Math.PI;
   coin.add(front, back);
@@ -190,6 +198,7 @@ if (renderer) {
           petalGeo.attributes.position.needsUpdate = true;
         }
       }
+      rollTails();
       renderer.render(scene, camera);
     }
     if (!(reduce && lit && now - litAt > 500)) requestAnimationFrame(frame);
