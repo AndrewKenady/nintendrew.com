@@ -347,9 +347,9 @@
   var sounds = {
     start: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone('square', f, f, i * 0.07, 0.11, 0.06); }); },
     coin: function () { tone('triangle', 988, 988, 0, 0.07, 0.14); tone('triangle', 1319, 1319, 0.06, 0.07, 0.14); tone('triangle', 1976, 1976, 0.12, 0.22, 0.12); },
-    tree: function () { hiss(0, 0.32, 3200, 0.5); hiss(0.08, 0.3, 5200, 0.3); },
+    tree: function () { hiss(0, 0.32, 3200, 0.2); hiss(0.08, 0.3, 5200, 0.12); },
     mt: function () { tone('sine', 170, 520, 0, 0.16, 0.2); tone('sine', 520, 240, 0.16, 0.22, 0.16); },
-    torii: function () { tone('square', 150, 120, 0, 0.07, 0.1); tone('square', 118, 95, 0.11, 0.1, 0.1); },
+    torii: function () { tone('square', 300, 240, 0, 0.07, 0.2); tone('triangle', 600, 480, 0, 0.05, 0.16); tone('square', 236, 190, 0.11, 0.1, 0.2); tone('triangle', 472, 380, 0.11, 0.06, 0.16); },
     land: function () { tone('sine', 110, 46, 0, 0.26, 0.3); },
     logo: function () { tone('triangle', 440, 660, 0, 0.12, 0.12); tone('triangle', 660, 520, 0.12, 0.16, 0.1); },
     locked: function () { tone('square', 120, 110, 0, 0.08, 0.07); tone('square', 120, 110, 0.12, 0.1, 0.07); },
