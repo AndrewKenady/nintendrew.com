@@ -148,12 +148,18 @@ if (renderer) {
   world.visible = false; burst.visible = false;
 
   const LOW = 300; // internal height in pixels; the browser scales it up
+  let lookLit = 3.7;
   function size() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     const k = LOW / h;
     renderer.setPixelRatio(1);
     renderer.setSize(Math.max(160, Math.round(w * k)), LOW, false);
     camera.aspect = w / h; camera.fov = w < h ? 62 : 46; camera.updateProjectionMatrix();
+    // Aim the camera so the coin sits just under the logo, whatever the screen shape.
+    const brand = document.querySelector('.brand');
+    const under = brand ? (brand.offsetTop + brand.offsetHeight) / h : 0.3;
+    const at = Math.min(0.62, under + (1 - under) * 0.27);
+    lookLit = 4.1 - (1 - 2 * at) * 16.6 * Math.tan(camera.fov * Math.PI / 360);
   }
   size(); addEventListener('resize', size);
 
@@ -192,7 +198,7 @@ if (renderer) {
         const pull = Math.min(1, u / 1.6), e = 1 - Math.pow(1 - pull, 3);
         const r = 9.5 + 6.5 * e;
         camera.position.set(Math.sin(a) * r, 2.6 + 3.2 * e, Math.cos(a) * r);
-        camera.lookAt(0, 2.2 + (camera.aspect > 1 ? 1.5 : 0.6) * e, 0);
+        camera.lookAt(0, 2.2 + (lookLit - 2.2) * e, 0);
         coin.position.set(0, 3.0 + 1.1 * e + Math.sin(u * 1.6) * 0.18, 0);
         coin.rotation.y = reduce ? a : u * 1.9;
         burst.rotation.z = u * 0.05;
