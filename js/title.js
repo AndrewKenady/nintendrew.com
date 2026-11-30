@@ -144,8 +144,12 @@ if (renderer) {
   back.position.z = -0.172; back.rotation.y = Math.PI;
   coin.add(front, back);
   scene.add(coin);
-  // A soft drop shadow: a dark copy of the coin, set back and down-right of it as the camera sees it.
-  const shade = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.36, depthWrite: false }));
+  // A soft dark glow centred behind the coin, to lift it off the backdrop.
+  const glow = document.createElement('canvas'); glow.width = glow.height = 128;
+  { const x = glow.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(0.55, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+  const shade = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glow), transparent: true, depthWrite: false }));
   shade.visible = false;
   scene.add(shade);
   const shadeOff = new THREE.Vector3();
@@ -370,12 +374,12 @@ if (renderer) {
         }
       }
       rollHeads();
-      // Keep the shadow just behind the coin from wherever the camera is.
+      // Keep the glow directly behind the coin from wherever the camera is.
       shade.visible = lit;
       if (lit) {
-        shadeOff.set(0.16, -0.2, -0.9).applyQuaternion(camera.quaternion);
+        shadeOff.set(0, 0, -1.9).applyQuaternion(camera.quaternion);
         shade.position.copy(coin.position).add(shadeOff);
-        shade.rotation.y = coin.rotation.y; shade.scale.copy(coin.scale).multiplyScalar(1.05);
+        shade.scale.setScalar(5.6 * coin.scale.x);
       }
       renderer.render(scene, camera);
     }
