@@ -97,7 +97,12 @@ if (renderer) {
   const disc = new THREE.CylinderGeometry(1.7, 1.7, 0.34, 28);
   disc.rotateX(Math.PI / 2);
   const faceMat = new THREE.MeshBasicMaterial({ map: face });
-  coin.add(new THREE.Mesh(disc, [flat(0xffffff), faceMat, faceMat]));
+  coin.add(new THREE.Mesh(disc, flat(0xffffff)));
+  const front = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), faceMat);
+  front.position.z = 0.172;
+  const back = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), faceMat);
+  back.position.z = -0.172; back.rotation.y = Math.PI;
+  coin.add(front, back);
   scene.add(coin);
 
   world.visible = false; burst.visible = false;
