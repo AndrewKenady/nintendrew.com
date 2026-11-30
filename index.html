@@ -57,6 +57,9 @@
   @keyframes rattle { 15% { transform: translateX(-5px) rotate(-2deg); } 35% { transform: translateX(5px) rotate(2deg); } 55% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(3px); } }
   .kana { margin: clamp(6px, 1.4vw, 16px) 0 0; font: 400 clamp(16px, 2.4vw, 26px)/1 var(--hud); letter-spacing: .35em; text-shadow: 2px 2px 0 #000; opacity: 0; transition: opacity .4s 1.1s; }
   .lit .kana { opacity: 1; }
+  .kana span { display: inline-block; cursor: pointer; padding: 4px 10px; transition: transform .15s cubic-bezier(.3,1.8,.5,1); }
+  .kana span:hover { transform: scale(1.12); color: var(--star); }
+  .kana span:active { transform: scale(.95); }
   .start { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); font: 400 clamp(26px, 4.4vw, 44px)/1 var(--display); white-space: nowrap; background: none; border: 0; padding: 10px 18px; cursor: pointer; animation: blink 1.1s steps(1) 1.4s infinite backwards; }
   .start:hover, .start:focus-visible { animation: none; color: var(--star); }
   .lit .start { display: none; }
@@ -155,7 +158,7 @@
     .menu a::before { animation: none !important; }
     .card { transition: none; }
     .card.locked:hover, .lit .title h1 img.wig, .game a.art::before { animation: none; }
-    .hud span { transition: none; }
+    .hud span, .kana span { transition: none; }
     .warp a, .slot b, .game a.art img { transition: none; }
   }
 </style>
@@ -171,7 +174,7 @@
   </div>
   <div class="brand">
     <h1><img src="img/wordmark.png" alt="Nintendrew" width="1500" height="320"></h1>
-    <p class="kana" lang="ja" aria-hidden="true">ニンテンドリュー</p>
+    <p class="kana" lang="ja"><span id="kana" role="button" tabindex="0" aria-label="Hear Nintendrew in Japanese">ニンテンドリュー</span></p>
   </div>
   <img class="boot-coin" src="img/avatar.jpg" alt="">
   <button class="start outlined" id="start" type="button">PRESS START</button>
@@ -376,6 +379,24 @@
     else { wanted = true; window.ndSfx('click'); if (window.ndStarted) music(); }
     label();
   });
+  // Click the katakana to hear it read aloud by the device's Japanese voice.
+  var kana = document.getElementById('kana');
+  function sayKana() {
+    var synth = window.speechSynthesis;
+    if (!wanted || !synth || !window.SpeechSynthesisUtterance) { window.ndSfx('click'); return; }
+    var u = new SpeechSynthesisUtterance('ニンテンドリュー');
+    u.lang = 'ja-JP'; u.rate = 0.9; u.pitch = 1.15;
+    var voices = synth.getVoices().filter(function (v) { return /^ja/i.test(v.lang); });
+    if (voices.length) u.voice = voices[0];
+    var loud = bgm.volume;
+    u.onstart = function () { bgm.volume = Math.min(loud, 0.15); };
+    u.onend = u.onerror = function () { bgm.volume = 0.5; };
+    synth.cancel(); synth.speak(u);
+  }
+  if (window.speechSynthesis) window.speechSynthesis.getVoices();
+  kana.addEventListener('click', sayKana);
+  kana.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); sayKana(); } });
+
   // A soft pop on anything you can press, and a rattle on the locked tile.
   document.addEventListener('pointerdown', function (e) {
     var el = e.target.closest && e.target.closest('a, button');
