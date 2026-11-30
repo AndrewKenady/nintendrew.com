@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Voice test | Nintendrew</title>
+<style>
+  @font-face { font-family: "Titan One"; src: url("../fonts/titan-one.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Fredoka"; font-weight: 400 700; src: url("../fonts/fredoka-500.woff2") format("woff2"); font-display: swap; }
+  body { margin: 0; background: #d4121f; color: #fff; font: 500 17px/1.5 "Fredoka", system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font: 400 38px/1.1 "Titan One", sans-serif; margin: 0 0 6px; text-shadow: 3px 3px 0 #101014; }
+  p { margin: 0 0 18px; }
+  .panel { background: #fff; color: #101014; border: 4px solid #101014; border-radius: 18px; box-shadow: 6px 6px 0 #101014; padding: 18px; margin: 0 0 22px; }
+  label { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-weight: 600; }
+  label span { width: 64px; }
+  label output { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { flex: 1; accent-color: #d4121f; }
+  input[type=text] { flex: 1; font: inherit; padding: 8px 10px; border: 3px solid #101014; border-radius: 10px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  button { font: 600 16px/1 "Fredoka", sans-serif; color: #101014; background: #ffc93c; border: 3px solid #101014; border-radius: 12px; padding: 10px 14px; box-shadow: 3px 3px 0 #101014; cursor: pointer; }
+  button:active { transform: translate(3px, 3px); box-shadow: none; }
+  button.on { background: #101014; color: #fff; }
+  #list { display: grid; gap: 10px; }
+  #list button { display: flex; justify-content: space-between; gap: 12px; text-align: left; background: #fff; width: 100%; }
+  #list button.on { background: #101014; }
+  #list small { opacity: .65; font-weight: 500; }
+  #pick { font-weight: 600; word-break: break-word; }
+  .check { font-weight: 500; }
+  .check span { width: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice test</h1>
+  <p>Tap a voice to hear it. These are the voices on this device, so the list is different on your phone and your PC.</p>
+
+  <div class="panel">
+    <div class="quick" id="speeds"></div>
+    <label><span>Speed</span><input type="range" id="rate" min="0.6" max="1.8" step="0.05" value="1.1"><output id="rateOut">1.1</output></label>
+    <label><span>Pitch</span><input type="range" id="pitch" min="0.5" max="1.8" step="0.05" value="1.15"><output id="pitchOut">1.15</output></label>
+    <label><span>Says</span><input type="text" id="text" lang="ja" value="ニンテンドリュー"></label>
+    <label class="check"><input type="checkbox" id="all"><span>Show voices that are not Japanese too</span></label>
+  </div>
+
+  <div class="panel">
+    <div id="list"></div>
+    <p id="none" hidden>No Japanese voice is installed on this device. Tick the box above to hear how other voices handle it.</p>
+  </div>
+
+  <div class="panel">
+    <p style="margin:0 0 6px">Your pick, to send to Claude:</p>
+    <p id="pick" style="margin:0">Tap a voice first.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var synth = window.speechSynthesis;
+  var list = document.getElementById('list'), none = document.getElementById('none');
+  var rate = document.getElementById('rate'), pitch = document.getElementById('pitch');
+  var text = document.getElementById('text'), all = document.getElementById('all');
+  var pick = document.getElementById('pick'), speeds = document.getElementById('speeds');
+  var chosen = null;
+
+  if (!synth) { none.hidden = false; none.textContent = 'This browser has no text-to-speech.'; return; }
+
+  function say() {
+    if (!chosen) return;
+    var u = new SpeechSynthesisUtterance(text.value);
+    u.voice = chosen; u.lang = chosen.lang; u.rate = +rate.value; u.pitch = +pitch.value;
+    synth.cancel(); synth.speak(u);
+    pick.textContent = chosen.name + ' (' + chosen.lang + '), speed ' + rate.value + ', pitch ' + pitch.value;
+  }
+
+  function draw() {
+    var voices = synth.getVoices().filter(function (v) { return all.checked || /^ja/i.test(v.lang); });
+    list.textContent = '';
+    none.hidden = voices.length > 0;
+    voices.forEach(function (v) {
+      var b = document.createElement('button');
+      var n = document.createElement('span'); n.textContent = v.name;
+      var s = document.createElement('small'); s.textContent = v.lang + (v.localService ? '' : ', online');
+      b.appendChild(n); b.appendChild(s);
+      if (chosen && chosen.name === v.name) b.className = 'on';
+      b.addEventListener('click', function () { chosen = v; draw(); say(); });
+      list.appendChild(b);
+    });
+  }
+
+  [0.9, 1, 1.1, 1.25, 1.4].forEach(function (r) {
+    var b = document.createElement('button');
+    b.textContent = r + 'x';
+    b.addEventListener('click', function () { rate.value = r; sync(); say(); });
+    speeds.appendChild(b);
+  });
+
+  function sync() {
+    document.getElementById('rateOut').textContent = rate.value;
+    document.getElementById('pitchOut').textContent = pitch.value;
+    Array.prototype.forEach.call(speeds.children, function (b) { b.className = parseFloat(b.textContent) === +rate.value ? 'on' : ''; });
+  }
+  rate.addEventListener('input', sync); pitch.addEventListener('input', sync);
+  rate.addEventListener('change', say); pitch.addEventListener('change', say);
+  all.addEventListener('change', draw);
+  synth.addEventListener('voiceschanged', draw);
+  sync(); draw();
+})();
+</script>
+</body>
+</html>
