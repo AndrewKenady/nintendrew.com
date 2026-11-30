@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="The Ocarina of Time that almost was. A Ship of Harkinian mod restoring what Nintendo cut in 1998.">
+<meta property="og:title" content="Zelda 64: Reprise">
+<meta property="og:description" content="The Ocarina of Time that almost was.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nintendrew.com/reprise/">
+<meta name="twitter:card" content="summary">
+<title>Zelda 64: Reprise</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f1b16'/%3E%3Cpath d='M16 4 24 12v8l-8 8-8-8v-8z' fill='%232f9b57'/%3E%3Cpath d='M16 9 20.5 13.5v5L16 23l-4.5-4.5v-5z' fill='%2357c27e'/%3E%3Cpath d='M16 4 24 12h-3.5L16 9z' fill='%238fe0ad'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1f1b16;
+    --soft: #4b443a;
+    --faint: #736a5c;
+    --rule: #d8cfbd;
+    --paper: #f4efe3;
+    --red: #a3161a;
+    --wind: #3f9b5c;
+    --fire: #c8492a;
+    --ice: #3b86c4;
+    --spirit: #d17a1f;
+    --shadow: #6d4ab0;
+    --light: #c9a227;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.65 "IBM Plex Serif", Georgia, serif; }
+
+  /* masthead */
+  .mast { max-width: 700px; margin: 0 auto; padding: clamp(56px, 10vw, 110px) 22px 0; }
+  .mast .kicker { font: 400 20px/1 "IM Fell English SC", Georgia, serif; letter-spacing: 0.22em; color: var(--red); margin: 0 0 10px; }
+  .mast h1 { font: 400 clamp(72px, 17vw, 150px)/0.85 "IM Fell English SC", Georgia, serif; margin: 0; }
+  .mast .tagline { font: italic 400 clamp(20px, 2.6vw, 26px)/1.3 "IM Fell English", Georgia, serif; color: var(--soft); margin: 22px 0 0; }
+  .mast hr { border: 0; border-top: 3px double var(--ink); margin: 36px 0 0; }
+
+  main { max-width: 700px; margin: 0 auto; padding: 44px 22px 96px; }
+  .wide { margin-left: -70px; margin-right: -70px; }
+  @media (max-width: 860px) { .wide { margin-left: 0; margin-right: 0; } }
+
+  h2 { font: 400 40px/1.1 "IM Fell English SC", Georgia, serif; margin: 80px 0 18px; }
+  h3 { font: 400 26px/1.2 "IM Fell English SC", Georgia, serif; margin: 40px 0 8px; }
+  p { margin: 0 0 20px; }
+  .opener { font-size: 22px; }
+  a { color: var(--ink); text-decoration-color: var(--red); text-underline-offset: 3px; }
+  a:hover { color: var(--red); }
+  .note { font-size: 15px; color: var(--faint); line-height: 1.5; }
+  code { font: 0.85em "IBM Plex Mono", monospace; background: #e9e2d1; padding: 1px 5px; }
+
+  .gem { display: flex; align-items: center; gap: 18px; margin: 72px 0; }
+  .gem span { flex: 1; border-top: 1px solid #b9ad95; }
+  .gem svg { width: 14px; height: 25px; flex: none; }
+  .hearts { display: flex; justify-content: center; gap: 10px; margin: 72px 0; }
+  .hearts svg { width: 26px; height: 24px; }
+
+  /* in-game text box */
+  .textbox {
+    position: relative; background: rgba(12, 12, 24, 0.9); color: #fff;
+    border-radius: 16px; padding: 20px 26px 26px; margin: 24px 0;
+    font: 500 19px/1.5 "IBM Plex Mono", monospace; box-shadow: 0 6px 0 rgba(0,0,0,.12);
+  }
+  .textbox .r { color: #ff5a4e; } .textbox .b { color: #6fb6ff; }
+  .textbox::after {
+    content: ""; position: absolute; right: 20px; bottom: 12px;
+    border: 8px solid transparent; border-top: 10px solid #4fd16b; border-bottom: 0;
+    animation: bob 1s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .textbox::after { animation: none; } }
+
+  pre.log {
+    font: 14px/1.75 "IBM Plex Mono", Menlo, monospace; background: #1b1712; color: #d9d1bf;
+    padding: 22px 24px; margin: 28px 0 10px; overflow-x: auto; white-space: pre; border-left: 6px solid var(--red);
+  }
+  pre.log .d { color: #8f8574; } pre.log .k { color: #ff6b5e; }
+
+  table { width: 100%; border-collapse: collapse; font: 15px/1.4 "IBM Plex Mono", Menlo, monospace; background: #fbf8f1; }
+  th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { text-align: left; font: 16px/1.4 "IBM Plex Serif", Georgia, serif; }
+  thead th { font: 600 13px/1.3 "IBM Plex Mono", monospace; color: var(--soft); border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+  thead th .arrow { display: block; height: 18px; margin: 0 0 6px auto; }
+  td.hi { font-weight: 600; color: #fff; }
+  td.zero { color: var(--faint); }
+  table.plain th, table.plain td { text-align: left; font: 16px/1.4 "IBM Plex Serif", Georgia, serif; }
+  table.plain td:first-child { white-space: nowrap; }
+  table.plain thead th { font: 600 13px/1.3 "IBM Plex Mono", monospace; }
+  .tablebox { overflow-x: auto; margin: 26px 0 10px; }
+
+  ul { padding-left: 26px; margin: 0 0 24px; }
+  li { margin-bottom: 10px; }
+
+  /* medallions */
+  .medals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; margin: 32px 0; }
+  @media (max-width: 600px) { .medals { grid-template-columns: 1fr; } }
+  .medal { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: start; }
+  .medal svg { width: 72px; height: 72px; }
+  .medal b { font: 400 24px/1.2 "IM Fell English SC", Georgia, serif; display: block; margin-bottom: 4px; }
+  .medal span { font-size: 17px; line-height: 1.55; color: var(--soft); }
+
+  /* route */
+  ol.route { list-style: none; padding: 0; margin: 32px 0; position: relative; }
+  ol.route::before { content: ""; position: absolute; left: 15px; top: 10px; bottom: 10px; border-left: 3px dashed #b9ad95; }
+  ol.route li { position: relative; padding-left: 52px; margin-bottom: 22px; }
+  ol.route .stop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  ol.route .stop .new { margin-left: 0; }
+  ol.route .desc { display: block; color: var(--soft); }
+  ol.route li .node { position: absolute; left: 3px; top: 4px; width: 27px; height: 27px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 0 0 2px var(--ink); }
+
+  .new { font: 600 11px/1 "IBM Plex Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); border: 1.5px solid var(--red); padding: 3px 6px 2px; margin-left: 8px; vertical-align: 2px; white-space: nowrap; }
+  .new.solid { background: var(--red); color: #fff; }
+  .cut { font: 600 11px/1 "IBM Plex Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; background: var(--red); color: #fff; padding: 4px 7px 3px; white-space: nowrap; }
+  .scene-card { margin: 34px 0; padding-left: 20px; border-left: 4px solid var(--c, var(--ink)); }
+  .scene-card h3 { margin-top: 0; color: var(--c, var(--ink)); }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  @media (max-width: 640px) { .split { grid-template-columns: 1fr; gap: 0; } }
+
+  .soon { text-align: center; margin: 0 0 72px; }
+  .soon .kicker { font: 600 12px/1 "IBM Plex Mono", monospace; letter-spacing: 0.18em; text-transform: uppercase; color: var(--red); margin: 0 auto 14px; }
+  .soon h2 { font: 400 44px/1.1 "IM Fell English SC", Georgia, serif; margin: 0 0 14px; border: 0; padding: 0; }
+  .soon p { margin: 0 auto 24px; max-width: 30em; color: var(--soft); }
+  .soon a.follow { display: inline-block; font: 600 14px/1 "IBM Plex Mono", monospace; letter-spacing: 0.06em; color: var(--ink); text-decoration: none; border: 1.5px solid var(--ink); padding: 13px 20px 12px; }
+  .soon a.follow:hover, .soon a.follow:focus-visible { background: var(--ink); color: var(--paper); }
+  footer { font-size: 15px; color: var(--faint); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header class="mast">
+<p class="kicker">Zelda 64</p>
+<h1>Reprise</h1>
+<p class="tagline">The Ocarina of Time that almost was.</p>
+<hr>
+</header>
+
+<main>
+
+<p class="opener">For the longest time I thought Ocarina of Time couldn't be fundamentally improved. It's just that good.</p>
+
+<p>Then I fell down a rabbit hole into its development. A Spaceworld '97 prototype, the iQue source leak with dated developer commits, and decades of fan research all point to the same thing: a bigger game that got trimmed under deadline.</p>
+
+<p>Reprise is a Ship of Harkinian mod that asks what OoT looks like with one more year in the oven, and then builds it.</p>
+
+<h2>What got cut</h2>
+
+<p>Listen to what the sages actually say when they hand you a medallion. Here's Impa:</p>
+
+<div class="textbox">Now I put my <span class="r">power</span>, which should be helpful to you, into this Medallion!</div>
+
+<p>Darunia tells you his holds the power of the fire spirits. Saria says she'll help you as the Forest Sage. And every single time, the game tells you the sage has added their power to yours. Then nothing happens. You get another icon on the pause screen. That always struck me as odd.</p>
+
+<p>Reading about the game's development is where it finally made sense. The medallions were usable items until a few short months before launch. Each one was a spell you set to a C button, and each one powered its own magic arrow. Here's the Fire Medallion in a 1997 prototype:</p>
+
+<div class="textbox">You got the <span class="r">Fire Medallion</span>! Set it to <span class="b">C</span> to cast magic!</div>
+
+<p>Then the system was pulled apart. The spells that were finished got handed to Great Fairies under new names, and the rest were deleted:</p>
+
+<div class="tablebox">
+<table class="plain">
+  <thead><tr><th>Medallion</th><th>What it did</th><th>What happened to it</th></tr></thead>
+  <tbody>
+    <tr><td>Fire</td><td>A fire spell</td><td>Became Din's Fire</td></tr>
+    <tr><td>Wind (now Forest)</td><td>Warped you out of danger</td><td>Became Farore's Wind</td></tr>
+    <tr><td>Shadow</td><td>Darkness that hid you from enemies</td><td>Reworked into Nayru's Love</td></tr>
+    <tr><td>Ice (now Water)</td><td>Froze things solid and put out fires</td><td><span class="cut">Deleted</span></td></tr>
+    <tr><td>Spirit</td><td>Let you fly around as Navi</td><td><span class="cut">Deleted</span></td></tr>
+    <tr><td>Light</td><td>Lit up everything and drove off the dark</td><td><span class="cut">Deleted</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">The code still shows the seams: Din's Fire is <code>Magic_Fire</code>, Farore's Wind is <code>Magic_Wind</code>, and Nayru's Love is <code>Magic_Dark</code>.</p>
+
+<p>The arrows went the same way. Fire, Ice and Light Arrows survived, cut loose from their medallions and scattered around the map. Wind, Spirit and Shadow Arrows were deleted. The developer commit log shows the whole thing going in, growing, and coming back out:</p>
+
+<pre class="log"><span class="d">1998-02-20</span>  magic (fire, wind, ice)
+<span class="d">1998-04-15</span>  Magic_Light Magic_Dark Magic_Soul added
+<span class="d">1998-05-08</span>  arrow_dark, etc. added
+<span class="d">1998-07-30</span>  shot_sun added
+<span class="d">1998-08-29</span>  <span class="k">magic, magic arrows partially deleted</span></pre>
+<p class="note">Translated commit messages from the iQue source leak.</p>
+
+<p>That last line landed 84 days before the game came out in Japan. The <code>shot_sun</code> entry is the "shoot an arrow at the sun" trick at Lake Hylia, which is how you get Fire Arrows in the final game. It went in a month before the cut, a new home for an arrow that was about to lose its medallion.</p>
+
+<p>None of this was unusual for the project. Looking back in 2011, cutscene director Takumi Kawagoe said that "even after the game was basically done, a lot had to be switched in." His example was an item getting pulled out of one dungeon because another dungeon needed it, and he said changes like that piled up right at the end of development.</p>
+
+<h2>The enemies still remember</h2>
+
+<p>Every enemy in the game has a damage table: how much each weapon hurts it. The deleted arrows still have their own columns in those tables, filled in. The Like Like's code even names them.</p>
+
+<div class="tablebox wide">
+<table>
+  <thead>
+    <tr>
+      <th>Enemy</th>
+      <th><svg class="arrow" viewBox="0 0 60 18" aria-hidden="true"><path d="M2 9h44" stroke="#736a5c" stroke-width="3"/><path d="M44 3l12 6-12 6z" fill="#736a5c"/></svg>Normal</th>
+      <th><svg class="arrow" viewBox="0 0 60 18" aria-hidden="true"><path d="M2 9h44" stroke="#3f9b5c" stroke-width="3"/><path d="M44 3l12 6-12 6z" fill="#3f9b5c"/></svg>Wind</th>
+      <th><svg class="arrow" viewBox="0 0 60 18" aria-hidden="true"><path d="M2 9h44" stroke="#6d4ab0" stroke-width="3"/><path d="M44 3l12 6-12 6z" fill="#6d4ab0"/></svg>Shadow</th>
+      <th><svg class="arrow" viewBox="0 0 60 18" aria-hidden="true"><path d="M2 9h44" stroke="#d17a1f" stroke-width="3"/><path d="M44 3l12 6-12 6z" fill="#d17a1f"/></svg>Spirit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Iron Knuckle</td><td>2</td><td>2</td><td>2</td><td class="hi" style="background:#b4621a">15</td></tr>
+    <tr><td>Like Like</td><td>2</td><td>4</td><td class="hi" style="background:#6d4ab0">15</td><td class="hi" style="background:#b4621a">15</td></tr>
+    <tr><td>Bongo Bongo</td><td>2</td><td class="hi" style="background:#2f7d47">4</td><td>2</td><td>2</td></tr>
+    <tr><td>Wallmaster</td><td>2</td><td class="hi" style="background:#2f7d47">4</td><td>2</td><td>2</td></tr>
+    <tr><td>Guay</td><td>2</td><td class="hi" style="background:#2f7d47">4</td><td>2</td><td>2</td></tr>
+    <tr><td>Moblin</td><td>2</td><td class="hi" style="background:#2f7d47">4</td><td>2</td><td>2</td></tr>
+    <tr><td>Stalchild</td><td>2</td><td>2</td><td class="zero">0</td><td class="zero">0</td></tr>
+    <tr><td>Stinger</td><td>2</td><td>2</td><td class="zero">0</td><td class="zero">0</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">From the community decompilation of OoT (zeldaret/oot), each enemy's damage table.</p>
+
+<p>You can read the design right off it. Wind arrows were for knocking things out of the air. Spirit arrows were for breaking possessed armor, which is a nice detail considering Nabooru turns out to be trapped inside one.</p>
+
+<h3>A few other leftovers</h3>
+<ul>
+  <li>The prototype menus call the Forest and Water Medallions the Wind and Ice Medallions. The warp songs were the Minuet of Wind and the Waltz of Water.</li>
+  <li>Unused cutscenes drain the Spiritual Stones when you first jump to the future. You were meant to be stuck as an adult until three temples recharged them.</li>
+  <li>Gerudo's Fortress has guards and a Heart Piece that only appear as a kid, and a rooftop chest that gives child Link an Odd Mushroom.</li>
+  <li>The Haunted Wasteland is the "Desert of Illusions" in Japanese, and unused Navi text asks which flagpoles are real.</li>
+  <li>Every ordered list in the game puts Spirit before Shadow. Shadow was meant to be the last temple.</li>
+</ul>
+
+<div class="gem" aria-hidden="true"><span></span><svg viewBox="0 0 16 28"><path d="M8 1 15 8v12l-7 7-7-7V8z" fill="#2f9b57" stroke="#1f1b16" stroke-width="1.5"/><path d="M8 5.5 11.5 9v10L8 22.5 4.5 19V9z" fill="#57c27e"/></svg><span></span></div>
+
+<h2>What Reprise puts back</h2>
+
+<p>Every medallion gives you a spell and an arrow again. Where the data says what something did, that's what it does (or close to it). Where it doesn't, I filled the gap with ideas Nintendo actually shipped in that era, mostly from Majora's Mask and Wind Waker.</p>
+
+<p>Wind Waker in particular plays like a second pass at ideas Ocarina ran out of time for. It has a Wind Temple you cross in Iron Boots, a seagull you fly yourself while Link stands still, and a fortress you sneak through under searchlights. All three show up here.</p>
+
+<div class="medals">
+  <div class="medal">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#2c6f42"/><circle cx="36" cy="36" r="26" fill="#3f9b5c"/><path d="M20 30q16-12 32 0M18 40q18-10 36 0M24 49q12-6 24 0" stroke="#f4efe3" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+    <div><b>Wind</b><span>Wind magic (Farore's Wind) warps you back to a point you set. The arrow is a gust that knocks fliers down and blows out flames.</span></div>
+  </div>
+  <div class="medal">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#8f3019"/><circle cx="36" cy="36" r="26" fill="#c8492a"/><path d="M36 16c9 12 14 19 7 30-3 5-11 5-14 0-6-9 3-14 7-30z" fill="#f4efe3"/></svg>
+    <div><b>Fire</b><span>Fire magic (Din's Fire) burns everything around you. The arrow lights far-off torches and melts ordinary ice.</span></div>
+  </div>
+  <div class="medal">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#265f8f"/><circle cx="36" cy="36" r="26" fill="#3b86c4"/><path d="M36 17v38M20 26l32 20M52 26 20 46M31 20l5 5 5-5M31 52l5-5 5 5" stroke="#f4efe3" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+    <div><b>Ice</b><span>Ice magic (Nayru's Love) seals you in a crystal that blocks all damage. The arrow freezes enemies and blade traps in place.</span></div>
+  </div>
+  <div class="medal">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#9a5612"/><circle cx="36" cy="36" r="26" fill="#d17a1f"/><path d="M36 36a3 3 0 0 1 6 0 8 8 0 0 1-14 0 13 13 0 0 1 24 0 18 18 0 0 1-34 0" stroke="#f4efe3" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+    <div><b>Spirit</b><span>You become Navi and fly ahead while Link stays put. The arrow tears through possessed armor.</span></div>
+  </div>
+  <div class="medal">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#4a2f7d"/><circle cx="36" cy="36" r="26" fill="#6d4ab0"/><circle cx="33" cy="37" r="17" fill="#f4efe3"/><circle cx="41" cy="31" r="14" fill="#6d4ab0"/></svg>
+    <div><b>Shadow</b><span>Link vanishes and only his shadow remains, so enemies lose track of you. The arrow kills searchlights and any light that isn't a flame.</span></div>
+  </div>
+  <div class="medal">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#8f7214"/><circle cx="36" cy="36" r="26" fill="#c9a227"/><circle cx="36" cy="36" r="7" fill="#f4efe3"/><path d="M36 16v8M36 48v8M16 36h8M48 36h8M22 22l6 6M44 44l6 6M50 22l-6 6M28 44l-6 6" stroke="#f4efe3" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <div><b>Light</b><span>A burst of light that burns the undead. The arrow is still the one Ganon is afraid of.</span></div>
+  </div>
+</div>
+
+<p>The Great Fairies give upgrades instead of spells.</p>
+
+<h2>The route</h2>
+
+<p>Pull the Master Sword and the Spiritual Stones go dark. The Door of Time seals behind you, and you have to earn your way back.</p>
+
+<ol class="route">
+  <li><span class="node" style="background:#7a6a4f"></span><span class="stop"><strong>Child era</strong></span><span class="desc">Deku Tree, Dodongo's Cavern and Jabu-Jabu, plus a new stealth mission into Gerudo's Fortress.</span></li>
+  <li><span class="node" style="background:var(--wind)"></span><span class="stop"><strong>Wind Temple</strong><span class="new">Reimagined Forest Temple</span></span><span class="desc">Dampé's race gives you the Fairy Bow instead of the Hookshot, and an eye switch over the door is your way in. The Iron Boots are inside, and they keep you planted in the gusts. You leave with wind magic and Wind Arrows.</span></li>
+  <li><span class="node" style="background:var(--fire)"></span><span class="stop"><strong>Fire Temple</strong></span><span class="desc">The Megaton Hammer is still inside. You leave with fire magic and Fire Arrows.</span></li>
+  <li><span class="node" style="background:var(--ice)"></span><span class="stop"><strong>Ice Temple</strong><span class="new">Reimagined Water Temple</span></span><span class="desc">Buried under a frozen Lake Hylia. The Hookshot is inside, with the Longshot's range. You leave with ice magic and Ice Arrows, and time travel opens back up.</span></li>
+  <li><span class="node" style="background:#5d5a6b"></span><span class="stop"><strong>Bottom of the Well</strong></span><span class="desc">The Lens of Truth, then a Haunted Wasteland full of fake flagpoles.</span></li>
+  <li><span class="node" style="background:var(--spirit)"></span><span class="stop"><strong>Spirit Temple</strong></span><span class="desc">The Hover Boots move here. You leave with spirit magic and Spirit Arrows.</span></li>
+  <li><span class="node" style="background:var(--shadow)"></span><span class="stop"><strong>Shadow Temple</strong></span><span class="desc">You can take it before the Spirit Temple, but it wants the Hover Boots. The Golden Gauntlets are inside. You leave with shadow magic and Shadow Arrows.</span></li>
+  <li><span class="node" style="background:var(--light)"></span><span class="stop"><strong>Temple of Light</strong><span class="new solid">All new</span></span><span class="desc">The last stop before Ganon's Castle. You leave with light magic and Light Arrows.</span></li>
+</ol>
+
+<p>This order finally gives Ice Arrows something to do. The original game already knows how to freeze Bongo Bongo's hands, the sliding blade traps and the Gerudo swordswomen. But you can't get Ice Arrows until the Gerudo Training Ground (an optional dungeon most players reach at the very end, if at all). Here they come with the Ice Medallion on the required path, with the Well, the Spirit Temple and the Shadow Temple still ahead.</p>
+
+<p>On the side, the Gerudo Training Ground pays out the Poacher's Saw, which kicks off the Biggoron's Sword quest. That one's my call, but the clues line up: the Training Ground's Ice Arrows never fit once the arrows belonged to the medallions, the Fortress was already tied into the trade quest through that child-only Odd Mushroom chest, and the name finally makes sense. It's the master carpenter's saw, stolen by a band of thieves and kept as a trophy.</p>
+
+<h2>The Temple of Light</h2>
+
+<p>You've been there already. It's the first thing Rauru tells you when you wake up seven years older:</p>
+
+<div class="textbox">This is the Chamber of Sages, inside the <span class="r">Temple of Light</span>...</div>
+
+<p>He calls it the last stronghold against Ganondorf, at the very center of the Sacred Realm. Then the game never lets you see another room of it. Five medallions are earned in temples. The sixth is handed to you in a cutscene.</p>
+
+<p>Fans have been arguing about a lost Light Temple since 1998, and as far as anyone can tell, Nintendo never built one. So this is the one place where Reprise goes past restoring and finishes the thought.</p>
+
+<p>Once you hold both the Spirit and Shadow Medallions, you get pulled into the Chamber of Sages like every other time, except Rauru is gone. The other five sages are panicking. A door that's been sealed the whole game is standing open, and warp songs don't work in the Sacred Realm. The only way out is through.</p>
+
+<p>Ganondorf's monsters hold the temple and sweep its halls with searchlights made from its own stolen light. Shadow magic hides you from the guards, but the lights still catch your shadow. By now you're carrying every item in the game, and the temple asks for all of them. Free Rauru, and the Light Medallion is finally something you earned.</p>
+
+<h2>New set pieces</h2>
+
+<div class="scene-card" style="--c: #b0621a">
+<h3>Gerudo's Fortress as Child Link</h3>
+<p>A stealth mission seven years early. Slip past the guards, stun them with the slingshot, and free the captured carpenters. When you come back as an adult, their bridge over the valley is finished.</p>
+</div>
+
+<div class="scene-card" style="--c: #5d5a6b">
+<h3>The Door of Time seals behind you</h3>
+<p>Pull the Master Sword and the three Spiritual Stones go dark on the altar. There's no going back to being a kid. Each of the first three temples relights one Stone, and when the third one glows the door opens again.</p>
+</div>
+
+<div class="scene-card" style="--c: #2f7d47">
+<h3>The Wind Temple</h3>
+<p>The Forest Temple, rebuilt around wind. Gusts shove you off ledges and across gaps until you find the Iron Boots, and from then on the wind is something you use: boots on to stand your ground, boots off to let it carry you.</p>
+</div>
+
+<div class="scene-card" style="--c: #2f6fa3">
+<h3>Lake Hylia is frozen</h3>
+<p>Morpha has frozen the whole water system: Zora's Domain, the fountain, the lake. You walk out on the ice, and the temple is somewhere underneath you. Beat it and everything thaws at once. In the original, Zora's Domain just stays frozen forever.</p>
+</div>
+
+<div class="scene-card" style="--c: #9a7a12">
+<h3>The Desert of Illusions</h3>
+<p>That's the Haunted Wasteland's name in Japanese, and Reprise makes it true. Some of the flagpoles that guide you across the sand are fake, and only the Lens of Truth shows which ones.</p>
+</div>
+
+<div class="gem" aria-hidden="true"><span></span><svg viewBox="0 0 16 28"><path d="M8 1 15 8v12l-7 7-7-7V8z" fill="#2f9b57" stroke="#1f1b16" stroke-width="1.5"/><path d="M8 5.5 11.5 9v10L8 22.5 4.5 19V9z" fill="#57c27e"/></svg><span></span></div>
+
+<h2>What's restored and what's new</h2>
+
+<div class="split">
+<div>
+<h3>From the data</h3>
+<ul>
+  <li>Medallion magic and six arrows</li>
+  <li>Flying around as Navi</li>
+  <li>Wind and Ice as the original medallions</li>
+  <li>Stones that drain and lock you in the future</li>
+  <li>Spirit before Shadow, as the menus order them</li>
+  <li>Child Link in Gerudo's Fortress</li>
+  <li>Fake flagpoles in the desert</li>
+  <li>The Hookshot as the water dungeon's prize</li>
+</ul>
+</div>
+<div>
+<h3>New design</h3>
+<ul>
+  <li>The Wind, Ice and Light Temples themselves</li>
+  <li>The frozen lake and the thaw</li>
+  <li>Rauru's capture</li>
+  <li>How the Ice, Shadow and Light powers work</li>
+  <li>Dampé's Fairy Bow and the eye switch</li>
+  <li>Iron Boots in the Wind Temple</li>
+  <li>Freeing the carpenters as a kid</li>
+  <li>The Poacher's Saw as the Training Ground's prize</li>
+</ul>
+</div>
+</div>
+
+<p>The Ice Cavern is gone (folded into the Ice Temple), and so are shooting the sun and the Odd Potion errand.</p>
+
+<h2>How it's built</h2>
+
+<p>It's a mod for Ship of Harkinian, the PC port built on the decompiled source, so it runs natively and you bring your own copy of the game. Before any of it ships, the full item route gets checked the way randomizers check their seeds, so there's no order of play that soft-locks you.</p>
+
+<div class="hearts" aria-hidden="true">
+  <svg viewBox="0 0 26 24"><path d="M13 23 2 12A6.5 6.5 0 0 1 13 4a6.5 6.5 0 0 1 11 8z" fill="#c8102e" stroke="#1f1b16" stroke-width="1.5"/></svg>
+</div>
+
+<section class="soon">
+  <p class="kicker">In development</p>
+  <h2>Coming soon</h2>
+  <p>Reprise is being built now. There's no release date yet. Progress and the release announcement will go up on Twitter first.</p>
+  <a class="follow" href="https://x.com/Nintendrew_" target="_blank" rel="noopener">Follow @Nintendrew_</a>
+</section>
+
+<footer>
+<p>Sources: <a href="https://docs.google.com/spreadsheets/d/1ap1vGLApFWK4uv_O-LYImodi5z3CanUCSwPtHmLbrp4/edit">OoT iQue Investigation Spreadsheet</a>, <a href="https://github.com/zeldaret/oot">zeldaret/oot</a>, <a href="https://tcrf.net/The_Legend_of_Zelda:_Ocarina_of_Time">The Cutting Room Floor</a>, <a href="https://iwataasks.nintendo.com/interviews/3ds/zelda-ocarina-of-time/1/5/">Iwata Asks</a>.</p>
+<p>A fan project. Not affiliated with or endorsed by Nintendo.</p>
+<p>© 2026 Nintendrew. All rights reserved.</p>
+</footer>
+
+</main>
+</body>
+</html>
