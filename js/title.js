@@ -135,7 +135,7 @@ if (renderer) {
     const facing = Math.sin(coin.rotation.y) * dx + Math.cos(coin.rotation.y) * dz > 0;
     if (!facing && headsUp) {
       let sean = false;
-      if (started) { turns++; sean = forceEgg || turns % 10 === 0; }
+      if (started) { turns++; sean = forceEgg || turns % (window.ndSeanEvery || 10) === 0; }
       faceMat.map = sean ? seanTex : face;
     }
     headsUp = facing;
@@ -149,6 +149,49 @@ if (renderer) {
   shade.visible = false;
   scene.add(shade);
   const shadeOff = new THREE.Vector3();
+
+  // Things the hidden coin game adds to the island, one per kind of gear owned.
+  const box = (g, w, h, d, c, x, y, z, ry) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flat(c));
+    m.position.set(x, y, z); if (ry) m.rotation.y = ry; g.add(m); return m;
+  };
+  const builders = {
+    cart: (g) => { box(g, .9, 1.1, .24, 0x8d8f98, 0, .6, 0); box(g, .62, .5, .27, 0xffc93c, 0, .72, 0); box(g, .9, .16, .28, 0x5c5e66, 0, .08, 0); },
+    crt: (g) => { box(g, 1.3, 1.1, 1.1, 0x3a3a44, 0, .75, 0); box(g, 1, .78, .06, 0x7fd6ff, 0, .78, .56); box(g, .9, .2, .8, 0x24242b, 0, .1, 0); },
+    thrift: (g) => { box(g, 1.1, .8, 1, 0xc89a5b, 0, .4, 0); box(g, .8, .6, .8, 0xb5874a, .15, 1.1, .05, .4); box(g, .5, .4, .5, 0xd9ad6e, -.1, 1.6, 0, -.3); },
+    capture: (g) => { box(g, .7, .08, .7, 0x55555f, 0, .04, 0); box(g, .1, 1.4, .1, 0x55555f, 0, .7, 0); box(g, .62, .44, .44, 0x24242b, 0, 1.6, 0); box(g, .22, .22, .3, 0x7fd6ff, 0, 1.6, .3); box(g, .1, .1, .1, 0xff4d4d, .2, 1.87, 0); },
+    editor: (g) => { box(g, 1.8, .12, .9, 0x8a5a2b, 0, .8, 0); box(g, .12, .8, .8, 0x6b4226, -.8, .4, 0); box(g, .12, .8, .8, 0x6b4226, .8, .4, 0); box(g, .12, .2, .12, 0x24242b, 0, .95, -.2); box(g, 1, .62, .08, 0x24242b, 0, 1.3, -.2); box(g, .86, .48, .03, 0x9be37a, 0, 1.3, -.15); },
+    capsule: (g) => { box(g, .9, .9, .9, 0xe8452c, 0, .45, 0); box(g, .8, .8, .8, 0xdff3ff, 0, 1.3, 0); box(g, .95, .14, .95, 0xe8452c, 0, 1.78, 0); box(g, .25, .25, .06, 0xffc93c, 0, .5, .47); },
+    shop: (g) => { box(g, 2.2, 1.4, 1.6, 0xf2e6cf, 0, .7, 0); box(g, 2.6, .3, 2, 0x2b3a67, 0, 1.55, 0); box(g, 2, .26, 1.4, 0x2b3a67, 0, 1.8, 0); box(g, 1.2, .45, .06, 0xd4121f, 0, 1.1, .82); box(g, .7, .9, .04, 0x6b4226, 0, .45, .81); },
+    arcade: (g) => { box(g, 1, 2, .9, 0x2b3a67, 0, 1, 0); box(g, .8, .6, .08, 0xff5fa2, 0, 1.35, .46); box(g, 1, .14, .5, 0x101014, 0, .85, .6); box(g, 1, .3, .92, 0xffc93c, 0, 1.95, 0); },
+    carl: (g) => { box(g, .2, .35, .25, 0x7c8794, -.18, .18, 0); box(g, .2, .35, .25, 0x7c8794, .18, .18, 0); box(g, .7, .8, .5, 0xcfd6df, 0, .75, 0); box(g, .6, .5, .5, 0xe9eef4, 0, 1.45, 0); box(g, .12, .12, .04, 0x29c5ff, -.14, 1.5, .26); box(g, .12, .12, .04, 0x29c5ff, .14, 1.5, .26); box(g, .05, .3, .05, 0x7c8794, 0, 1.85, 0); box(g, .12, .12, .12, 0xff4d4d, 0, 2.02, 0); },
+    train: (g) => {
+      for (let i = 0; i < 3; i++) {
+        const a = -i * 0.19, car = new THREE.Group();
+        box(car, .5, .5, 1.1, 0xffffff, 0, .42, 0); box(car, .52, .12, 1.12, 0x2b6cff, 0, .34, 0); box(car, .52, .14, .7, 0x24242b, 0, .56, 0);
+        if (i === 0) box(car, .42, .34, .36, 0xffffff, 0, .34, .66);
+        car.position.set(Math.sin(a) * 6.45, 0, Math.cos(a) * 6.45); car.rotation.y = a + Math.PI / 2;
+        g.add(car);
+      }
+    },
+  };
+  // Where each one stands: angle around the island in degrees, distance from the middle.
+  const spots = { cart: [-12, 4.4], crt: [15, 5], thrift: [-95, 5.2], capture: [82, 5.2], editor: [-125, 4.9], capsule: [182, 5.4], shop: [-150, 4.8], arcade: [108, 5.3], carl: [-122, 2.2], train: [0, 0] };
+  const props = {};
+  let trainRing = null;
+  const addProp = (id) => {
+    if (props[id] || !builders[id]) return;
+    const g = new THREE.Group(); builders[id](g);
+    const [deg, r] = spots[id], a = deg * Math.PI / 180;
+    g.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+    if (id === 'train') trainRing = g; else g.rotation.y = a;
+    g.scale.setScalar(0.001);
+    props[id] = { g, s: 0, v: 0 };
+    world.add(g);
+  };
+  addEventListener('nd-prop', (e) => addProp(e.detail));
+  addEventListener('nd-prop-reset', () => { for (const id in props) { world.remove(props[id].g); delete props[id]; } trainRing = null; });
+  (window.ndOwned || []).forEach(addProp);
 
   // Things you can poke. Each one has a little spring that settles back to rest.
   const toys = {
@@ -169,10 +212,14 @@ if (renderer) {
     const hit = ray.intersectObjects(list, true)[0];
     return hit ? hit.object.userData.toy : null;
   };
-  const poke = (k) => {
+  const poke = (k, ev) => {
     const t = toys[k];
     if (window.ndSfx) window.ndSfx(k);
-    if (k === 'coin') { coinBoost += 22; t.v += 3.2; }
+    if (k === 'coin') {
+      coinBoost += 22; t.v += 3.2;
+      // Tell the hidden coin game, including whether the blue face was showing.
+      if (started) dispatchEvent(new CustomEvent('nd-coin', { detail: { x: ev ? ev.clientX : null, y: ev ? ev.clientY : null, sean: headsUp && faceMat.map === seanTex, turn: turns } }));
+    }
     else if (k === 'torii') { t.v += 7; }
     else if (k === 'tree') {
       t.v += 6;
@@ -213,7 +260,7 @@ if (renderer) {
     });
     const lift = (ev) => {
       if (!down) return;
-      if (!down.moved) { const k = pick(ev); if (k) poke(k); }
+      if (!down.moved) { const k = pick(ev); if (k) poke(k, ev); }
       else if (performance.now() - down.t > 120) spinVel = 0;
       down = null; canvas.style.cursor = world.visible ? 'grab' : '';
     };
@@ -221,6 +268,7 @@ if (renderer) {
     canvas.addEventListener('pointercancel', () => { down = null; });
     canvas.addEventListener('pointerleave', () => { if (!down) { hovered = null; canvas.style.cursor = ''; } });
   }
+  addEventListener('nd-poke-coin', () => poke('coin'));
   const spring = (t, dt, k, c) => { t.v += (-k * t.s - c * t.v) * dt; t.s += t.v * dt; };
   const play = (dt, rate) => {
     // Coin: spin (faster after a click), lift on hover, hop on click.
@@ -245,6 +293,12 @@ if (renderer) {
     capV += (-80 * capS - 6 * capV) * dt; capS += capV * dt; snow.position.y = 2.95 + Math.max(0, capS) * 0.5;
     // The whole island dips when you press on the ground.
     spring(toys.land, dt, 50, 5); world.position.y = toys.land.s * 0.12;
+    // Game props pop in with a bounce; the train keeps circling.
+    for (const id in props) {
+      const p = props[id];
+      if (p.s !== 1) { p.v += (140 * (1 - p.s) - 11 * p.v) * dt; p.s += p.v * dt; if (Math.abs(1 - p.s) < 0.002 && Math.abs(p.v) < 0.02) p.s = 1; p.g.scale.setScalar(Math.max(0.001, p.s * (id === 'train' ? 1 : 0.85))); }
+    }
+    if (trainRing) trainRing.rotation.y += dt * 0.55;
   };
 
   world.visible = false; burst.visible = false;
