@@ -144,6 +144,11 @@ if (renderer) {
   back.position.z = -0.172; back.rotation.y = Math.PI;
   coin.add(front, back);
   scene.add(coin);
+  // A soft drop shadow: a dark copy of the coin, set back and down-right of it as the camera sees it.
+  const shade = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.36, depthWrite: false }));
+  shade.visible = false;
+  scene.add(shade);
+  const shadeOff = new THREE.Vector3();
 
   // Things you can poke. Each one has a little spring that settles back to rest.
   const toys = {
@@ -311,6 +316,13 @@ if (renderer) {
         }
       }
       rollHeads();
+      // Keep the shadow just behind the coin from wherever the camera is.
+      shade.visible = lit;
+      if (lit) {
+        shadeOff.set(0.16, -0.2, -0.9).applyQuaternion(camera.quaternion);
+        shade.position.copy(coin.position).add(shadeOff);
+        shade.rotation.y = coin.rotation.y; shade.scale.copy(coin.scale).multiplyScalar(1.05);
+      }
       renderer.render(scene, camera);
     }
     if (!(reduce && lit && now - litAt > 500)) requestAnimationFrame(frame);
