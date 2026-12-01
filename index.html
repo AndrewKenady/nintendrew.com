@@ -360,7 +360,7 @@
     deny: function () { tone('square', 140, 110, 0, 0.09, 0.08); },
     stamp: function () { tone('sine', 190, 60, 0, 0.12, 0.3); hiss(0, 0.07, 1800, 0.25); tone('triangle', 1319, 1319, 0.1, 0.18, 0.1); },
     star: function () { [784, 988, 1175, 1568, 1976].forEach(function (f, i) { tone('triangle', f, f, i * 0.045, 0.14, 0.11); }); },
-    sean: function () { [330, 262, 208, 165].forEach(function (f, i) { tone('square', f, f, i * 0.09, 0.12, 0.09); }); tone('triangle', 1319, 1976, 0.4, 0.2, 0.1); },
+    sean: function () { [392, 523, 659, 784].forEach(function (f, i) { tone('square', f, f, i * 0.07, 0.1, 0.07); }); [1047, 1319, 1568].forEach(function (f) { tone('triangle', f, f, 0.28, 0.45, 0.09); }); tone('triangle', 2093, 2093, 0.36, 0.3, 0.06); },
     season: function () { [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { tone('square', f, f, i * 0.08, 0.16, 0.06); tone('triangle', f / 2, f / 2, i * 0.08, 0.16, 0.1); }); }
   };
   window.ndSfx = function (name) {
