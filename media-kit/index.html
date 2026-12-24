@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Nintendrew media kit</title>
-<meta name="description" content="Channel numbers, past sponsors and ways to work together for the Nintendrew YouTube channel.">
+<meta name="description" content="Channel numbers, audience and sponsorship options for the Nintendrew YouTube channel.">
 <meta property="og:title" content="Nintendrew media kit">
-<meta property="og:description" content="Channel numbers, past sponsors and ways to work together for the Nintendrew YouTube channel.">
+<meta property="og:description" content="Channel numbers, audience and sponsorship options for the Nintendrew YouTube channel.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.nintendrew.com/media-kit/">
 <meta property="og:image" content="https://www.nintendrew.com/img/avatar.jpg">
@@ -37,7 +37,7 @@
   h1 { font: 400 clamp(44px, 8vw, 84px)/1 var(--display); margin: 26px 0 18px; }
   h2 { font: 400 clamp(32px, 5vw, 52px)/1.05 var(--display); margin: 0 0 8px; }
   h3 { font: 700 23px/1.2 var(--body); margin: 0 0 6px; }
-  .lede { margin: 0 0 34px; max-width: 32em; font-size: 20px; }
+  .lede { margin: 0 0 34px; max-width: 38em; font-size: 20px; }
   .rays { background: repeating-conic-gradient(from 0deg at 50% 0%, var(--red) 0 6deg, var(--red-deep) 6deg 12deg); }
   .dark { background: var(--black); }
   .btn { display: inline-block; background: var(--star); color: var(--black); font: 700 19px/1.1 var(--body); text-decoration: none; padding: 15px 24px; border: 4px solid var(--black); border-radius: 999px; box-shadow: 0 5px 0 var(--black); }
@@ -53,6 +53,11 @@
   .hero .btn { margin-top: 10px; }
   .hero .photo { display: block; width: 100%; height: auto; border: 4px solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0 var(--black); }
 
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin: 48px 0 0; }
+  .tiles div { display: flex; flex-direction: column; background: var(--white); color: var(--black); border: 4px solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0 var(--black); padding: 18px 22px; }
+  .tiles dd { margin: 0 0 6px; font: 400 clamp(38px, 4.8vw, 54px)/1 var(--display); color: var(--red); }
+  .tiles dt { line-height: 1.25; }
+
   /* numbers */
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; align-items: start; }
   .slot { border: 4px solid var(--white); border-radius: 18px; padding: 8px 22px; margin: 0; }
@@ -63,7 +68,15 @@
   .slot dd { margin: 0; font: 400 23px/1.3 var(--hud); color: var(--star); white-space: nowrap; }
   .two h3 { margin-bottom: 14px; }
 
+  .recent { margin: 32px 0 0; }
+
+  /* audience */
   .panel { background: var(--white); color: var(--black); border: 4px solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0 var(--black); padding: 24px 26px 26px; }
+  .bars { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .bars th { font-weight: 500; text-align: left; white-space: nowrap; padding: 6px 14px 6px 0; width: 1%; }
+  .bars td { padding: 6px 0; }
+  .bar { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .bar i { display: block; height: 18px; min-width: 3px; width: calc(var(--p) * 1% * var(--k, 2)); background: var(--red); border-radius: 0 4px 4px 0; }
   .panel p { margin: 0; }
   .stack { display: grid; gap: 26px; }
 
@@ -92,6 +105,7 @@
     section { padding-top: 54px; padding-bottom: 54px; }
     .intro { padding-top: 28px; }
     .hero, .two, .opts { grid-template-columns: 1fr; gap: 30px; }
+    .tiles { grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
     .slot { padding: 6px 16px; }
     .slot div { font-size: 18px; }
     .slot dd { font-size: 20px; }
@@ -114,99 +128,135 @@
       <div>
         <h1 class="outlined">Media kit</h1>
         <p>I'm Drew. I make YouTube videos about retro games, strange hardware and the stories behind them, for <span data-stat="subs">348,000</span> subscribers.</p>
-        <p>I'm on a break from YouTube right now and planning new content for 2027, so this is a good time to talk about working together.</p>
+        <p>I've been on a break, and people kept watching. A new season starts in 2027, and there's room for sponsors in it.</p>
         <a class="btn" href="mailto:contact@nintendrew.com">contact@nintendrew.com</a>
       </div>
       <img class="photo" src="drew.jpg" alt="Drew in a colorful video game suit, holding a small question block" width="900" height="1017">
     </div>
+    <dl class="tiles">
+      <div><dd data-stat="subs">348,000</dd><dt>subscribers</dt></div>
+      <div><dd>542,000</dd><dt>views in the last 12 months</dt></div>
+      <div><dd>15</dd><dt>videos with over a million views each</dt></div>
+    </dl>
   </div>
 </section>
 
 <section class="dark">
   <div class="wrap">
-    <h2>The numbers</h2>
-    <p class="lede">Straight from YouTube, including what a typical upload has done lately.</p>
+    <h2>What happened while I was away</h2>
+    <p class="lede">I posted one long video and two Shorts in the last 12 months. The channel was still watched 542,000 times, because people keep finding the older videos.</p>
     <div class="two">
       <div>
-        <h3>The channel</h3>
+        <h3>The last 12 months</h3>
+        <dl class="slot">
+          <div><dt>Views</dt><dd>542,000</dd></div>
+          <div><dt>Hours watched</dt><dd>27,000</dd></div>
+          <div><dt>Average time per view</dt><dd>3:35</dd></div>
+          <div><dt>Views from YouTube search</dt><dd>37%</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>All time</h3>
         <dl class="slot">
           <div><dt>Subscribers</dt><dd data-stat="subs">348,000</dd></div>
-          <div><dt>Lifetime views</dt><dd data-stat="views">52 million</dd></div>
+          <div><dt>Views</dt><dd data-stat="views">52 million</dd></div>
           <div><dt>Videos</dt><dd data-stat="videos">186</dd></div>
           <div><dt>Instagram followers</dt><dd>8,600</dd></div>
         </dl>
       </div>
-      <div class="stack">
-      <div>
-        <h3>A typical long video</h3>
-        <dl class="slot">
-          <div><dt>Median views <small>Last 10 uploads, May 2024 to April 2026</small></dt><dd>13,800</dd></div>
-          <div><dt>Lowest to highest</dt><dd>4,100 to 35,700</dd></div>
-        </dl>
-      </div>
-      <div>
-        <h3>A typical Short</h3>
-        <dl class="slot">
-          <div><dt>Median views <small>Last 10 uploads, November 2023 to July 2026</small></dt><dd>7,100</dd></div>
-          <div><dt>Lowest to highest</dt><dd>3,200 to 25,400</dd></div>
-        </dl>
-      </div>
-      </div>
     </div>
-    <p class="note">I've been on a break, with one long video and two Shorts in the last 12 months, so the last 10 of each go back a while. Upload and Instagram numbers were read on December 24, 2026.</p>
+    <p class="lede recent">For new uploads, my last 10 long videos have a median of 13,800 views (May 2024 to April 2026), and my last 10 Shorts have a median of 7,100 (November 2023 to July 2026).</p>
+    <p class="note">From YouTube Analytics, December 23, 2025 to December 22, 2026. Upload and Instagram numbers were read on December 24, 2026. YouTube began counting views from the first frame in August 2026. By its stricter engaged views, the year comes to 451,000.</p>
   </div>
 </section>
 
 <section class="rays">
   <div class="wrap">
-    <h2 class="outlined">Brands I've worked with</h2>
-    <p class="lede">I'm pretty selective with sponsors, and it works best when it's something I'd actually use.</p>
+    <h2 class="outlined">Sponsored videos keep working</h2>
+    <p class="lede">The 12 videos I made with these six brands were watched 43,000 times in the last 12 months. The Southern New Hampshire University one below is from early 2023, and it got 12,000 of those.</p>
     <div class="grid">
-      <a class="card" href="https://www.youtube.com/watch?v=kUAoYNDXKsM">
-        <img src="kUAoYNDXKsM.jpg" alt="" loading="lazy" width="640" height="360">
-        <span class="t">XREAL</span>
-        <span class="d">Playing Ocarina of Time 3D on AR glasses, plus two Shorts</span>
-        <span class="v">2025. 28K views across all three</span>
-      </a>
-      <a class="card" href="https://www.youtube.com/watch?v=nIe9T4qCJhM">
-        <img src="nIe9T4qCJhM.jpg" alt="" loading="lazy" width="640" height="360">
-        <span class="t">RayNeo</span>
-        <span class="d">My travel gaming setup, with AR glasses as the screen</span>
-        <span class="v">2024. 20K views</span>
-      </a>
-      <a class="card" href="https://www.youtube.com/watch?v=xarTGa1D-tc">
-        <img src="xarTGa1D-tc.jpg" alt="" loading="lazy" width="640" height="360">
-        <span class="t">Whatnot</span>
-        <span class="d">M-rated GBA games, and two more videos</span>
-        <span class="v">2024. 215K views across all three</span>
-      </a>
       <a class="card" href="https://www.youtube.com/watch?v=V7k78E-QlJI">
         <img src="V7k78E-QlJI.jpg" alt="" loading="lazy" width="640" height="360">
         <span class="t">Southern New Hampshire University</span>
         <span class="d">10 weird Nintendo DS facts, and one more video</span>
-        <span class="v">2023 and 2024. 281K views across both</span>
+        <span class="v"><b>281K views</b> across both, 2023 and 2024</span>
       </a>
       <a class="card" href="https://www.youtube.com/watch?v=5vNTdFMk38I">
         <img src="5vNTdFMk38I.jpg" alt="" loading="lazy" width="640" height="360">
         <span class="t">Brilliant</span>
         <span class="d">Supercharging a Nintendo 64 with AI, and one more video</span>
-        <span class="v">2023. 254K views across both</span>
+        <span class="v"><b>254K views</b> across both, 2023</span>
+      </a>
+      <a class="card" href="https://www.youtube.com/watch?v=xarTGa1D-tc">
+        <img src="xarTGa1D-tc.jpg" alt="" loading="lazy" width="640" height="360">
+        <span class="t">Whatnot</span>
+        <span class="d">M-rated GBA games, and two more videos</span>
+        <span class="v"><b>215K views</b> across all three, 2024</span>
       </a>
       <a class="card" href="https://www.youtube.com/watch?v=_V63FqnCuuU">
         <img src="power-player.jpg" alt="" loading="lazy" width="640" height="360">
         <span class="t">GungHo (Ninjala)</span>
         <span class="d">Bootleg showcase: the Power Player Super Joy III</span>
-        <span class="v">2021. 185K views</span>
+        <span class="v"><b>185K views</b>, 2021</span>
+      </a>
+      <a class="card" href="https://www.youtube.com/watch?v=kUAoYNDXKsM">
+        <img src="kUAoYNDXKsM.jpg" alt="" loading="lazy" width="640" height="360">
+        <span class="t">XREAL</span>
+        <span class="d">Playing Ocarina of Time 3D on AR glasses, plus two Shorts</span>
+        <span class="v"><b>28K views</b> across all three, 2025</span>
+      </a>
+      <a class="card" href="https://www.youtube.com/watch?v=nIe9T4qCJhM">
+        <img src="nIe9T4qCJhM.jpg" alt="" loading="lazy" width="640" height="360">
+        <span class="t">RayNeo</span>
+        <span class="d">My travel gaming setup, with AR glasses as the screen</span>
+        <span class="v"><b>20K views</b>, 2024</span>
       </a>
     </div>
-    <p class="note">Also Hinomi, Factor, Skillshare and ExpressVPN. Views were read on December 24, 2026.</p>
+    <p class="note">I've also worked with Hinomi, Factor, Skillshare and ExpressVPN. Lifetime views were read on December 24, 2026. The last 12 months are December 23, 2025 to December 22, 2026.</p>
   </div>
 </section>
 
 <section class="dark">
   <div class="wrap">
-    <h2>Ways to work together</h2>
-    <p class="lede">Tell me what you're making and what your budget is, and I'll send rates for whatever fits.</p>
+    <h2>Who's watching</h2>
+    <p class="lede">About 78% of viewers are between 18 and 44, and just over half of all views come from the United States.</p>
+    <div class="two">
+      <div class="panel">
+        <h3>Age</h3>
+        <table class="bars" aria-label="Viewers by age" style="--k: 2">
+          <tr><th scope="row">13 to 17</th><td><span class="bar" style="--p: 9.8"><i></i>10%</span></td></tr>
+          <tr><th scope="row">18 to 24</th><td><span class="bar" style="--p: 18.2"><i></i>18%</span></td></tr>
+          <tr><th scope="row">25 to 34</th><td><span class="bar" style="--p: 34.5"><i></i>35%</span></td></tr>
+          <tr><th scope="row">35 to 44</th><td><span class="bar" style="--p: 25"><i></i>25%</span></td></tr>
+          <tr><th scope="row">45 to 54</th><td><span class="bar" style="--p: 11.2"><i></i>11%</span></td></tr>
+          <tr><th scope="row">55 and up</th><td><span class="bar" style="--p: 1.2"><i></i>1%</span></td></tr>
+        </table>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>Where they are</h3>
+          <table class="bars" aria-label="Views by country" style="--k: 1.4">
+            <tr><th scope="row">United States</th><td><span class="bar" style="--p: 52.5"><i></i>52%</span></td></tr>
+            <tr><th scope="row">United Kingdom</th><td><span class="bar" style="--p: 5.3"><i></i>5%</span></td></tr>
+            <tr><th scope="row">Canada</th><td><span class="bar" style="--p: 4.9"><i></i>5%</span></td></tr>
+            <tr><th scope="row">Germany</th><td><span class="bar" style="--p: 2.1"><i></i>2%</span></td></tr>
+            <tr><th scope="row">Brazil</th><td><span class="bar" style="--p: 2"><i></i>2%</span></td></tr>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Gender</h3>
+          <p>92% men, 8% women</p>
+        </div>
+      </div>
+    </div>
+    <p class="note">From YouTube Analytics, December 23, 2025 to December 22, 2026.</p>
+  </div>
+</section>
+
+<section class="rays">
+  <div class="wrap">
+    <h2 class="outlined">Ways to work together</h2>
+    <p class="lede">I'm pretty selective with sponsors, and it works best when it's something I'd actually use. Tell me what you're making and what your budget is, and I'll send rates for whatever fits.</p>
     <div class="opts">
       <div class="panel">
         <span class="tag">Start here</span>
@@ -227,9 +277,9 @@
   </div>
 </section>
 
-<section class="rays">
+<section class="dark">
   <div class="wrap">
-    <h2 class="outlined">Get in touch</h2>
+    <h2>Get in touch</h2>
     <p class="lede">Tell me about the product, your timeline and what you're hoping to get out of it.</p>
     <a class="btn" href="mailto:contact@nintendrew.com">contact@nintendrew.com</a>
   </div>
